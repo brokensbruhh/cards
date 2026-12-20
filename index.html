@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>Карточки IELTS</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+:root{
+  --bg:var(--tg-theme-bg-color,#f4f5f9);
+  --card:var(--tg-theme-section-bg-color,var(--tg-theme-secondary-bg-color,#fff));
+  --text:var(--tg-theme-text-color,#15171c);
+  --hint:var(--tg-theme-hint-color,#8a8f9c);
+  --accent:var(--tg-theme-button-color,#5b6cff);
+  --accent-text:var(--tg-theme-button-text-color,#fff);
+  --sep:color-mix(in srgb,var(--hint) 22%,transparent);
+  --soft:color-mix(in srgb,var(--accent) 12%,transparent);
+  --red:#ff5c6c;--orange:#ff9f43;--green:#2ecc71;--blue:#3fa9ff;
+  --r:20px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
+body{padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+.view{display:none;animation:in .25s ease}
+.view.on{display:block}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.5px}
+h2{font-size:20px;margin:6px 0 12px}
+.muted{color:var(--hint)}
+.small{font-size:13px}
+.box{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
+.stat b{display:block;font-size:24px;letter-spacing:-.5px}
+.stat span{font-size:12px;color:var(--hint)}
+.prog{height:8px;border-radius:8px;background:var(--sep);overflow:hidden;margin-top:14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:8px;transition:width .4s}
+.row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border-radius:16px;margin-bottom:8px;width:100%;text-align:left;transition:transform .1s}
+.row:active{transform:scale(.98)}
+.row .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--soft);flex:none}
+.row .t{flex:1;min-width:0}
+.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.row .t span{font-size:13px;color:var(--hint)}
+.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--soft);color:var(--accent);white-space:nowrap}
+.pill.due{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
+.pill.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
+.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:16px;text-align:center;transition:transform .1s,opacity .2s}
+.btn:active{transform:scale(.98)}
+.btn.sec{background:var(--soft);color:var(--accent)}
+.btn.ghost{background:transparent;color:var(--hint);font-weight:500}
+.btn.danger{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.btns{display:grid;gap:8px;margin-top:10px}
+.btns.two{grid-template-columns:1fr 1fr}
+.label{font-size:13px;color:var(--hint);text-transform:uppercase;letter-spacing:.4px;margin:18px 4px 8px}
+/* учёба */
+.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
+.top .prog{flex:1;margin:0}
+.top .cnt{font-size:13px;color:var(--hint);min-width:44px;text-align:right}
+.x{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:16px;color:var(--hint)}
+.modetag{font-size:13px;color:var(--hint);margin-bottom:8px;text-align:center}
+.scene{perspective:1200px;margin-bottom:14px}
+.flip{position:relative;min-height:300px;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.flip.back{transform:rotateY(180deg)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:26px;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.face.b{transform:rotateY(180deg)}
+.flag{font-size:13px;color:var(--hint);margin-bottom:10px}
+.word{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.2;word-break:break-word}
+.trans{font-size:20px;margin-top:6px}
+.divider{width:40px;height:3px;border-radius:3px;background:var(--sep);margin:14px auto}
+.ex{font-size:16px;line-height:1.5;margin-top:4px}
+.ex b,.sentence b{color:var(--accent)}
+.blur{filter:blur(5px);transition:filter .2s;color:var(--hint);font-size:14px;margin-top:8px;cursor:pointer;user-select:none}
+.blur.open{filter:none}
+.tap{position:absolute;bottom:16px;left:0;right:0;font-size:13px;color:var(--hint)}
+.speak{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:var(--soft);font-size:18px;display:grid;place-items:center}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.g{padding:10px 4px;border-radius:14px;background:var(--card);text-align:center;font-weight:600;font-size:14px;transition:transform .1s;border:2px solid transparent}
+.g:active{transform:scale(.95)}
+.g small{display:block;font-weight:500;font-size:11px;color:var(--hint);margin-top:2px}
+.g .e{font-size:22px;display:block}
+.g.pre{border-color:var(--accent)}
+.g0 .e{filter:drop-shadow(0 0 0 var(--red))}
+.panel{background:var(--card);border-radius:26px;padding:22px 20px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center;position:relative}
+.sentence{font-size:19px;line-height:1.55}
+.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--accent);color:var(--accent);font-weight:700;margin:0 2px;letter-spacing:1px}
+input.inp{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--sep);background:var(--card);color:var(--text);font-size:17px;outline:none;transition:border-color .2s}
+input.inp:focus{border-color:var(--accent)}
+.verdict{font-weight:700;font-size:18px;margin-bottom:8px}
+.verdict.ok{color:var(--green)}.verdict.almost{color:var(--orange)}.verdict.wrong{color:var(--red)}
+.yours{font-size:14px;color:var(--hint);margin-bottom:6px}
+.yours s{color:var(--red)}
+textarea{width:100%;min-height:150px;padding:14px;border-radius:14px;border:2px solid var(--sep);background:var(--card);color:var(--text);font:14px/1.4 ui-monospace,Menlo,monospace;outline:none;resize:vertical}
+.drop{border:2px dashed color-mix(in srgb,var(--accent) 50%,transparent);border-radius:var(--r);padding:26px 16px;text-align:center;background:var(--soft);cursor:pointer}
+.drop b{color:var(--accent)}
+.list .it{padding:11px 0;border-bottom:1px solid var(--sep);display:flex;gap:10px}
+.list .it:last-child{border:0}
+.seg{display:flex;background:var(--sep);border-radius:12px;padding:3px;gap:3px}
+.seg button{flex:1;padding:9px 0;border-radius:10px;font-weight:600;font-size:14px;color:var(--hint)}
+.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
+.center{text-align:center}
+.big{font-size:64px;margin:20px 0 6px}
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:rgba(20,20,25,.92);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;transition:transform .3s;z-index:9;max-width:90%;text-align:center}
+.toast.on{transform:translateX(-50%) translateY(0)}
+code{background:var(--sep);padding:1px 5px;border-radius:5px;font-size:13px}
+</style>
+</head>
+<body>
+
+<!-- ГЛАВНАЯ -->
+<section class="view" id="v-home">
+  <h1>📚 Карточки</h1>
+  <div class="box">
+    <div class="stats">
+      <div class="stat"><b id="s-due">0</b><span>🔁 повторить</span></div>
+      <div class="stat"><b id="s-learn">0</b><span>🌱 учу</span></div>
+      <div class="stat"><b id="s-done">0</b><span>🌳 выучено</span></div>
+    </div>
+    <div class="prog"><i id="s-bar" style="width:0"></i></div>
+    <div class="small muted" style="margin-top:10px;text-align:center" id="s-streak"></div>
+  </div>
+  <div class="label">Колоды</div>
+  <div id="decks"></div>
+  <div class="btns">
+    <button class="btn sec" onclick="go('import')">＋ Добавить слова из .txt</button>
+    <button class="btn ghost" onclick="go('settings')">⚙️ Настройки</button>
+  </div>
+</section>
+
+<!-- КОЛОДА -->
+<section class="view" id="v-deck">
+  <h2 id="d-name"></h2>
+  <div class="box">
+    <div class="stats">
+      <div class="stat"><b id="d-total">0</b><span>карточек</span></div>
+      <div class="stat"><b id="d-learn">0</b><span>🌱 учу</span></div>
+      <div class="stat"><b id="d-done">0</b><span>🌳 выучено</span></div>
+    </div>
+    <div class="prog"><i id="d-bar"></i></div>
+  </div>
+  <div class="label">Как учим?</div>
+  <div id="modes"></div>
+  <div class="label">Ещё</div>
+  <button class="row" onclick="startCram()"><div class="ic">🔀</div><div class="t"><b>Повторить всё</b><span>30 случайных карточек, расписание не меняется</span></div></button>
+  <button class="row" onclick="go('list')"><div class="ic">📋</div><div class="t"><b>Список слов</b><span>Все карточки и их прогресс</span></div></button>
+  <div class="btns two" id="d-actions">
+    <button class="btn sec" onclick="exportDeck()">📤 Скачать</button>
+    <button class="btn danger" onclick="deleteDeck()">🗑 Удалить</button>
+  </div>
+</section>
+
+<!-- УЧЁБА -->
+<section class="view" id="v-study">
+  <div class="top">
+    <button class="x" onclick="endSession(true)">✕</button>
+    <div class="prog"><i id="st-bar"></i></div>
+    <div class="cnt" id="st-cnt"></div>
+  </div>
+  <div class="modetag" id="st-mode"></div>
+  <div id="st-body"></div>
+</section>
+
+<!-- ИТОГ -->
+<section class="view center" id="v-done">
+  <div class="big" id="r-emoji">🎉</div>
+  <h1 id="r-title">Готово!</h1>
+  <div class="box"><div class="stats">
+    <div class="stat"><b id="r-n">0</b><span>карточек</span></div>
+    <div class="stat"><b id="r-pct">0%</b><span>сразу вспомнил</span></div>
+    <div class="stat"><b id="r-streak">0</b><span>🔥 дней подряд</span></div>
+  </div></div>
+  <p class="muted" id="r-next"></p>
+  <div class="btns">
+    <button class="btn" onclick="go('deck')">К колоде</button>
+    <button class="btn ghost" onclick="go('home')">На главную</button>
+  </div>
+</section>
+
+<!-- ИМПОРТ -->
+<section class="view" id="v-import">
+  <h2>Добавить слова</h2>
+  <label class="drop" for="file">
+    <div style="font-size:34px">📄</div>
+    <b>Выбрать .txt файл</b>
+    <div class="small muted">имя файла станет названием колоды</div>
+  </label>
+  <input type="file" id="file" accept=".txt,.tsv,.csv,text/plain" hidden>
+  <div class="label">или вставь текст</div>
+  <textarea id="paste" placeholder="fall behind	отставать&#10;peers | сверстники | I compare myself with my *peers*. | Я сравниваю себя со сверстниками."></textarea>
+  <div class="label">Название колоды</div>
+  <input class="inp" id="imp-name" placeholder="Мои слова">
+  <div class="btns"><button class="btn" onclick="importPaste()">Добавить</button></div>
+  <div class="box small" style="margin-top:16px">
+    <b>Формат:</b> одна строка = одна карточка.<br>
+    <code>слово ⇥ перевод ⇥ пример ⇥ перевод примера</code><br>
+    Разделитель: Tab (как из Excel), <code>|</code>, <code>;</code> или <code> - </code>. Пример и его перевод можно не писать.<br>
+    Слово в <code>*звёздочках*</code> будет спрятано в режиме «Предложения».
+  </div>
+  <div id="starter-box"></div>
+</section>
+
+<!-- СПИСОК -->
+<section class="view" id="v-list">
+  <h2 id="l-name"></h2>
+  <input class="inp" id="l-search" placeholder="🔎 Поиск" oninput="renderList()" style="margin-bottom:12px">
+  <div class="box list" id="l-items"></div>
+</section>
+
+<!-- НАСТРОЙКИ -->
+<section class="view" id="v-settings">
+  <h2>Настройки</h2>
+  <div class="label">Новых карточек за тренировку</div>
+  <div class="seg" id="set-new"></div>
+  <div class="label">Озвучка</div>
+  <div class="seg" id="set-voice"></div>
+  <div class="box small muted" style="margin-top:20px" id="set-info"></div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+"use strict";
+const tg = window.Telegram && Telegram.WebApp;
+const EDU = [{"f": "academic performance", "b": "успеваемость", "e": "Self-discipline has a strong influence on *academic performance*.", "t": "Самодисциплина сильно влияет на успеваемость."}, {"f": "academic results", "b": "учебные результаты", "e": "Students who sleep well usually get better *academic results*.", "t": "Студенты, которые хорошо спят, обычно получают лучшие учебные результаты."}, {"f": "academic success", "b": "успех в учёбе", "e": "Parental support is a key factor in *academic success*.", "t": "Поддержка родителей — ключевой фактор успеха в учёбе."}, {"f": "achieve high grades", "b": "получать высокие оценки", "e": "Motivated students tend to *achieve high grades*.", "t": "Мотивированные студенты, как правило, получают высокие оценки."}, {"f": "get good marks", "b": "получать хорошие оценки", "e": "She studies every evening, so she always *gets good marks*.", "t": "Она занимается каждый вечер, поэтому всегда получает хорошие оценки."}, {"f": "fall behind", "b": "отставать", "e": "Students who miss classes often *fall behind* their peers.", "t": "Студенты, которые пропускают занятия, часто отстают от сверстников."}, {"f": "study habits", "b": "учебные привычки", "e": "Good *study habits* are more important than natural talent.", "t": "Хорошие учебные привычки важнее природного таланта."}, {"f": "effective study habits", "b": "эффективные учебные привычки", "e": "Schools should teach children *effective study habits*.", "t": "Школы должны учить детей эффективным учебным привычкам."}, {"f": "do one's homework", "b": "делать (своё) домашнее задание", "e": "Many teenagers *do their homework* late at night.", "t": "Многие подростки делают домашнее задание поздно вечером."}, {"f": "complete homework", "b": "выполнять домашнее задание", "e": "Self-disciplined students *complete homework* without being reminded.", "t": "Дисциплинированные студенты выполняют домашнее задание без напоминаний."}, {"f": "spend time studying", "b": "тратить время на учёбу", "e": "Students who *spend* more *time studying* usually achieve higher grades.", "t": "Студенты, которые тратят больше времени на учёбу, обычно получают более высокие оценки."}, {"f": "difficult tasks", "b": "трудные задания", "e": "Motivated students do not give up when they face *difficult tasks*.", "t": "Мотивированные студенты не сдаются, когда сталкиваются с трудными заданиями."}, {"f": "concentrate on / focus on", "b": "сосредоточиться на", "e": "It is hard to *focus on* homework with a phone nearby.", "t": "Трудно сосредоточиться на домашнем задании, когда рядом телефон."}, {"f": "concentrate on one's studies", "b": "сосредоточиться на учёбе", "e": "A quiet room helps students *concentrate on their studies*.", "t": "Тихая комната помогает студентам сосредоточиться на учёбе."}, {"f": "peers", "b": "сверстники, одногруппники", "e": "Some students perform better than their *peers* despite similar abilities.", "t": "Некоторые студенты учатся лучше сверстников, несмотря на похожие способности."}, {"f": "similar abilities", "b": "похожие способности", "e": "Two students with *similar abilities* can get very different results.", "t": "Два студента с похожими способностями могут получить очень разные результаты."}, {"f": "motivation", "b": "мотивация", "e": "*Motivation* is one of the main reasons why some students succeed.", "t": "Мотивация — одна из главных причин, почему некоторые студенты добиваются успеха."}, {"f": "be motivated", "b": "быть мотивированным", "e": "Students *are* more *motivated* when they understand why a subject is useful.", "t": "Студенты более мотивированы, когда понимают, зачем нужен предмет."}, {"f": "lack motivation", "b": "не хватать мотивации", "e": "Students who *lack motivation* often stop trying.", "t": "Студенты, которым не хватает мотивации, часто перестают стараться."}, {"f": "motivated students", "b": "мотивированные студенты", "e": "*Motivated students* tend to study without being reminded.", "t": "Мотивированные студенты, как правило, учатся без напоминаний."}, {"f": "self-discipline", "b": "самодисциплина (сущ.)", "e": "Students who have *self-discipline* manage their time better.", "t": "Студенты, у которых есть самодисциплина, лучше распределяют время."}, {"f": "self-disciplined", "b": "дисциплинированный (прил.)", "e": "*Self-disciplined* students finish their homework before playing games.", "t": "Дисциплинированные студенты заканчивают домашнее задание, прежде чем играть в игры."}, {"f": "distractions", "b": "отвлекающие факторы", "e": "Social media is one of the biggest *distractions* for teenagers.", "t": "Соцсети — один из самых сильных отвлекающих факторов для подростков."}, {"f": "without being reminded", "b": "без напоминаний", "e": "He does his homework every day *without being reminded*.", "t": "Он делает домашнее задание каждый день без напоминаний."}, {"f": "parental support", "b": "поддержка родителей", "e": "Children who receive *parental support* tend to feel more confident.", "t": "Дети, которые получают поддержку родителей, как правило, увереннее в себе."}, {"f": "be involved in", "b": "участвовать в", "e": "Parents should *be involved in* school life.", "t": "Родители должны участвовать в школьной жизни."}, {"f": "be involved in their children's education", "b": "участвовать в учёбе своих детей", "e": "When parents *are involved in their children's education*, students achieve better results.", "t": "Когда родители участвуют в учёбе своих детей, студенты добиваются лучших результатов."}, {"f": "wealthy families", "b": "богатые, обеспеченные семьи", "e": "Children from *wealthy families* can easily afford private tuition.", "t": "Дети из обеспеченных семей легко могут позволить себе репетитора."}, {"f": "disadvantaged families", "b": "малообеспеченные семьи", "e": "Students from *disadvantaged families* often lack a quiet place to study.", "t": "Студентам из малообеспеченных семей часто не хватает тихого места для учёбы."}, {"f": "a private tutor", "b": "репетитор", "e": "Not every family can afford *a private tutor*.", "t": "Не каждая семья может позволить себе репетитора."}, {"f": "private tuition", "b": "частные занятия с репетитором", "e": "*Private tuition* gives wealthy students a clear advantage.", "t": "Частные занятия с репетитором дают обеспеченным студентам явное преимущество."}, {"f": "hire a tutor", "b": "нанять репетитора", "e": "Many parents *hire a tutor* before important exams.", "t": "Многие родители нанимают репетитора перед важными экзаменами."}, {"f": "afford", "b": "позволить себе (по деньгам)", "e": "Disadvantaged families cannot *afford* extra lessons.", "t": "Малообеспеченные семьи не могут позволить себе дополнительные уроки."}, {"f": "have access to", "b": "иметь доступ к", "e": "Not all students *have access to* computers at home.", "t": "Не у всех студентов есть доступ к компьютерам дома."}, {"f": "offer", "b": "предлагать", "e": "Many universities *offer* online courses for free.", "t": "Многие университеты предлагают онлайн-курсы бесплатно."}, {"f": "provide", "b": "предоставлять", "e": "Schools should *provide* students with modern equipment.", "t": "Школы должны предоставлять студентам современное оборудование."}, {"f": "extra classes", "b": "дополнительные занятия", "e": "Weak students can attend *extra classes* after school.", "t": "Слабые студенты могут посещать дополнительные занятия после школы."}, {"f": "free extra classes", "b": "бесплатные дополнительные занятия", "e": "Schools can reduce the gap by offering *free extra classes*.", "t": "Школы могут сократить разрыв, предлагая бесплатные дополнительные занятия."}, {"f": "the gap between…", "b": "разрыв между…", "e": "*The gap between* rich and poor students is growing.", "t": "Разрыв между богатыми и бедными студентами растёт."}, {"f": "reduce the gap", "b": "сократить разрыв (кто-то сокращает)", "e": "Governments should invest in schools to *reduce the gap*.", "t": "Правительствам стоит вкладывать в школы, чтобы сократить разрыв."}, {"f": "narrow the gap", "b": "сократить разрыв", "e": "Free tutoring can help to *narrow the gap* between students.", "t": "Бесплатные занятия могут помочь сократить разрыв между студентами."}, {"f": "the gap will narrow", "b": "разрыв сократится (сам)", "e": "If all students have access to the internet, *the gap will narrow*.", "t": "Если у всех студентов будет доступ к интернету, разрыв сократится."}, {"f": "the gap will be reduced", "b": "разрыв будет сокращён", "e": "If schools offer free classes, *the gap will be reduced*.", "t": "Если школы будут предлагать бесплатные занятия, разрыв будет сокращён."}, {"f": "depend on", "b": "зависеть от", "e": "Academic success does not only *depend on* intelligence.", "t": "Успех в учёбе зависит не только от интеллекта."}, {"f": "be determined by", "b": "определяться чем-то", "e": "A student's future should not *be determined by* their family's income.", "t": "Будущее студента не должно определяться доходом его семьи."}, {"f": "lack something", "b": "не хватать чего-то (без of!)", "e": "Many rural schools *lack* qualified teachers.", "t": "Многим сельским школам не хватает квалифицированных учителей."}, {"f": "tend to do", "b": "как правило, обычно делать", "e": "Students who read a lot *tend to* write better essays.", "t": "Студенты, которые много читают, как правило, пишут эссе лучше."}, {"f": "be less likely to do", "b": "с меньшей вероятностью сделать / меньше шансов", "e": "Students without support *are less likely to* go to university.", "t": "У студентов без поддержки меньше шансов поступить в университет."}, {"f": "prevent someone from doing", "b": "мешать кому-то делать", "e": "Noise at home can *prevent* children *from* studying.", "t": "Шум дома может мешать детям учиться."}, {"f": "find it easier to do", "b": "кому-то легче сделать", "e": "Self-disciplined students *find it easier to* prepare for exams.", "t": "Дисциплинированным студентам легче готовиться к экзаменам."}, {"f": "face something", "b": "сталкиваться с чем-то", "e": "Students from poor families *face* many difficulties.", "t": "Студенты из бедных семей сталкиваются со многими трудностями."}, {"f": "own", "b": "владеть, иметь", "e": "Few students in poor areas *own* a laptop.", "t": "Мало у кого из студентов в бедных районах есть ноутбук."}, {"f": "differ", "b": "отличаться", "e": "Students' results *differ* even in the same class.", "t": "Результаты студентов отличаются даже в одном классе."}, {"f": "vary", "b": "различаться", "e": "Teaching methods *vary* from school to school.", "t": "Методы обучения различаются от школы к школе."}, {"f": "vary considerably", "b": "значительно различаться", "e": "Exam results *vary considerably* between regions.", "t": "Результаты экзаменов значительно различаются между регионами."}, {"f": "differ greatly", "b": "сильно отличаться", "e": "Learning conditions *differ greatly* between rich and poor families.", "t": "Условия для учёбы сильно отличаются в богатых и бедных семьях."}, {"f": "explain", "b": "объяснять", "e": "Good teachers *explain* difficult topics in a simple way.", "t": "Хорошие учителя объясняют сложные темы простым языком."}, {"f": "understand", "b": "понимать", "e": "Students work harder when they *understand* the material.", "t": "Студенты стараются больше, когда понимают материал."}, {"f": "a key factor in", "b": "ключевой фактор в", "e": "Motivation is *a key factor in* academic success.", "t": "Мотивация — ключевой фактор успеха в учёбе."}, {"f": "mainly", "b": "в основном", "e": "The gap is *mainly* caused by differences in family income.", "t": "Разрыв в основном вызван разницей в доходах семей."}, {"f": "largely", "b": "во многом", "e": "Success at school depends *largely* on self-discipline.", "t": "Успех в школе во многом зависит от самодисциплины."}, {"f": "significantly", "b": "значительно", "e": "Extra classes can *significantly* improve students' results.", "t": "Дополнительные занятия могут значительно улучшить результаты студентов."}, {"f": "considerably", "b": "значительно, существенно", "e": "Her grades have improved *considerably* this year.", "t": "Её оценки существенно улучшились в этом году."}, {"f": "greatly", "b": "сильно", "e": "Parental support *greatly* affects children's motivation.", "t": "Поддержка родителей сильно влияет на мотивацию детей."}, {"f": "easily", "b": "легко", "e": "Wealthy students can *easily* hire a private tutor.", "t": "Обеспеченные студенты могут легко нанять репетитора."}, {"f": "less often", "b": "реже", "e": "Students from poor families attend extra classes *less often*.", "t": "Студенты из бедных семей реже посещают дополнительные занятия."}, {"f": "usually", "b": "обычно", "e": "Motivated students *usually* finish their homework early.", "t": "Мотивированные студенты обычно заканчивают домашнее задание рано."}, {"f": "fewer (fewer students)", "b": "меньше (с исчисляемыми)", "e": "*Fewer* students from poor areas go to university.", "t": "Меньше студентов из бедных районов поступают в университет."}, {"f": "less (less time)", "b": "меньше (с неисчисляемыми)", "e": "Students who work part-time have *less* time for studying.", "t": "У студентов, которые подрабатывают, меньше времени на учёбу."}, {"f": "It is often argued that…", "b": "Часто утверждают, что…", "e": "*It is often argued that* intelligence is the main factor in success.", "t": "Часто утверждают, что интеллект — главный фактор успеха."}, {"f": "One of the main reasons why X is that Y.", "b": "Одна из главных причин, почему X, в том, что Y.", "e": "*One of the main reasons why* some students fall behind *is that* they lack support.", "t": "Одна из главных причин, почему некоторые студенты отстают, в том, что им не хватает поддержки."}, {"f": "This is because…", "b": "Это потому, что…", "e": "Many students study late at night. *This is because* they have no time during the day.", "t": "Многие студенты занимаются поздно ночью. Это потому, что у них нет времени днём."}, {"f": "As a result,…", "b": "В результате…", "e": "He never did his homework. *As a result,* he fell behind his classmates.", "t": "Он никогда не делал домашнее задание. В результате он отстал от одноклассников."}, {"f": "This means that…", "b": "Это значит, что…", "e": "Poor families cannot afford tutors. *This means that* their children have fewer opportunities.", "t": "Бедные семьи не могут позволить себе репетиторов. Это значит, что у их детей меньше возможностей."}, {"f": "For example, / For instance,", "b": "Например,", "e": "Schools can help weak students. *For example,* they can offer free extra classes.", "t": "Школы могут помочь слабым студентам. Например, они могут предлагать бесплатные дополнительные занятия."}, {"f": "Although X, Y. (без but!)", "b": "Хотя X, Y.", "e": "*Although* they have similar abilities, some students achieve much higher grades.", "t": "Хотя у них похожие способности, некоторые студенты получают гораздо более высокие оценки."}, {"f": "If + Present Simple, … will…", "b": "Если…, то… (после If нет will)", "e": "*If* students *have* a quiet place to study, they *will* concentrate better.", "t": "Если у студентов есть тихое место для учёбы, они будут лучше сосредотачиваться."}, {"f": "X, which…, …", "b": "X, который…, … (запятые с двух сторон)", "e": "Private tuition, *which* is very expensive, is not available to everyone.", "t": "Занятия с репетитором, которые очень дорогие, доступны не всем."}, {"f": "Students who… tend to…", "b": "Студенты, которые…, как правило…", "e": "*Students who* have self-discipline *tend to* achieve higher grades.", "t": "Студенты, у которых есть самодисциплина, как правило, получают более высокие оценки."}, {"f": "Not only… but also…", "b": "Не только…, но и…", "e": "Parents provide *not only* money *but also* emotional support.", "t": "Родители дают не только деньги, но и эмоциональную поддержку."}, {"f": "On the one hand… On the other hand…", "b": "С одной стороны… С другой стороны…", "e": "*On the one hand,* talent is important. *On the other hand,* hard work matters more.", "t": "С одной стороны, талант важен. С другой стороны, усердная работа важнее."}, {"f": "In my view, / I strongly believe that…", "b": "По моему мнению, / Я твёрдо уверен, что…", "e": "*I strongly believe that* schools can reduce this gap.", "t": "Я твёрдо уверен, что школы могут сократить этот разрыв."}];
+
+/* ───────── хранилище: облако Telegram (синхронизируется между устройствами) + localStorage ───────── */
+const CHUNK = 3800, LS_KEY = "flashcards_v1";
+const cloudOk = !!(tg && tg.CloudStorage && tg.isVersionAtLeast && tg.isVersionAtLeast("6.9"));
+let S = {decks: [], prog: {}, days: {}, newLimit: 10, voice: "en-GB", nextId: 1, savedAt: 0};
+let lastChunks = [];
+
+function cloud(method, ...args) {
+  return new Promise((res, rej) => tg.CloudStorage[method](...args, (err, val) => err ? rej(err) : res(val)));
+}
+async function load() {
+  let local = null;
+  try { local = JSON.parse(localStorage.getItem(LS_KEY) || "null"); } catch (e) {}
+  let remote = null;
+  if (cloudOk) {
+    try {
+      const n = parseInt(await cloud("getItem", "n") || "0", 10);
+      if (n > 0) {
+        const keys = Array.from({length: n}, (_, i) => "c" + i);
+        const vals = await cloud("getItems", keys);
+        const str = keys.map(k => vals[k] || "").join("");
+        remote = JSON.parse(str);
+        lastChunks = keys.map(k => vals[k] || "");
+      }
+    } catch (e) { console.warn("cloud load", e); }
+  }
+  const best = [local, remote].filter(Boolean).sort((a, b) => (b.savedAt || 0) - (a.savedAt || 0))[0];
+  if (best) S = Object.assign(S, best);
+}
+let saveTimer = null;
+function save(now) {
+  S.savedAt = Date.now();
+  try { localStorage.setItem(LS_KEY, JSON.stringify(S)); } catch (e) {}
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(pushCloud, now ? 0 : 1200);
+}
+async function pushCloud() {
+  if (!cloudOk) return;
+  const str = JSON.stringify(S);
+  const chunks = [];
+  for (let i = 0; i < str.length; i += CHUNK) chunks.push(str.slice(i, i + CHUNK));
+  if (chunks.length > 1000) { toast("Слишком много данных для облака Telegram"); return; }
+  try {
+    for (let i = 0; i < chunks.length; i++)
+      if (chunks[i] !== lastChunks[i]) await cloud("setItem", "c" + i, chunks[i]);
+    await cloud("setItem", "n", String(chunks.length));
+    if (lastChunks.length > chunks.length)
+      await cloud("removeItems", Array.from({length: lastChunks.length - chunks.length}, (_, i) => "c" + (chunks.length + i)));
+    lastChunks = chunks;
+  } catch (e) { console.warn("cloud save", e); }
+}
+
+/* ───────── разбор txt ───────── */
+function parseLine(line) {
+  line = line.trim().replace(/^\uFEFF/, "");
+  if (!line || line.startsWith("#") || line.startsWith("//")) return null;
+  let p;
+  if (line.includes("\t")) p = line.split("\t");
+  else if (line.includes("|")) p = line.split("|");
+  else if (line.includes(";")) p = line.split(";");
+  else if (/\s+[—–-]\s+/.test(line)) { const m = line.split(/\s+[—–-]\s+/); p = [m[0], m.slice(1).join(" - ")]; }
+  else if (line.includes("=")) { const i = line.indexOf("="); p = [line.slice(0, i), line.slice(i + 1)]; }
+  else return null;
+  p = p.map(s => s.trim());
+  if (!p[0] || !p[1]) return null;
+  return {f: p[0], b: p[1], e: p[2] || "", t: p[3] || ""};
+}
+function parseText(text) {
+  const cards = []; let bad = 0;
+  for (const l of text.split(/\r?\n/)) {
+    const t = l.trim();
+    if (!t || t.startsWith("#") || t.startsWith("//")) continue;
+    const c = parseLine(l); c ? cards.push(c) : bad++;
+  }
+  return {cards, bad};
+}
+function importCards(name, cards) {
+  let deck = S.decks.find(d => d.name.toLowerCase() === name.toLowerCase());
+  if (!deck) { deck = {id: S.nextId++, name, cards: []}; S.decks.push(deck); }
+  const have = new Set(deck.cards.map(c => c.f.toLowerCase()));
+  let added = 0, skipped = 0;
+  for (const c of cards) {
+    if (have.has(c.f.toLowerCase())) { skipped++; continue; }
+    have.add(c.f.toLowerCase());
+    deck.cards.push({id: S.nextId++, ...c}); added++;
+  }
+  save(true);
+  return {deck, added, skipped};
+}
+
+/* ───────── проверка ответов ───────── */
+const norm = s => s.toLowerCase().replace(/[’`]/g, "'").replace(/ё/g, "е").replace(/[-‐–—]/g, " ")
+  .replace(/[^\p{L}\p{N}\s']/gu, " ").replace(/\s+/g, " ").trim();
+function variants(front) {
+  const s = front.replace(/\([^)]*\)/g, " ").replace(/…|\.\.\./g, " ");
+  const v = s.split("/").map(norm).filter(Boolean);
+  return v.length ? v : [norm(front)];
+}
+function lev(a, b) {
+  let prev = Array.from({length: b.length + 1}, (_, i) => i);
+  for (let i = 1; i <= a.length; i++) {
+    const cur = [i];
+    for (let j = 1; j <= b.length; j++) cur[j] = Math.min(prev[j] + 1, cur[j - 1] + 1, prev[j - 1] + (a[i - 1] !== b[j - 1]));
+    prev = cur;
+  }
+  return prev[b.length];
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({"&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;"}[c]));
+const reEsc = s => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+const POSS = "(?:one's|my|your|his|her|its|our|their)";
+function check(answer, expected) {
+  const a = norm(answer);
+  if (!a) return "wrong";
+  let best = 1e9;
+  for (const v of expected) {
+    if (new RegExp("^" + reEsc(v).replace("one's", POSS) + "$").test(a)) return "ok";
+    best = Math.min(best, lev(a, v), lev(a, v.replace("one's", "their")));
+  }
+  const limit = Math.max(1, Math.floor(Math.min(...expected.map(e => e.length)) / 6));
+  return best <= limit ? "almost" : "wrong";
+}
+
+/* ───────── пропуски в предложениях ───────── */
+const cleanEx = c => (c.e || "").replace(/\*/g, "");
+function gaps(c) {
+  const ex = c.e || "";
+  if (!ex) return [];
+  if (ex.includes("*")) {
+    const out = []; let shift = 0; const re = /\*([^*]+)\*/g; let m;
+    while ((m = re.exec(ex))) { const s = m.index - shift; out.push([s, s + m[1].length]); shift += 2; }
+    return out;
+  }
+  for (const v of variants(c.f).sort((a, b) => b.length - a.length)) {
+    const words = v.split(" ").map(reEsc);
+    const pat = words.join("[\\s\\-]+").replace("one's", "\\w+(?:'s)?");
+    const m = new RegExp("\\b" + pat + "\\w*", "i").exec(ex);
+    if (m) return [[m.index, m.index + m[0].length]];
+  }
+  const w = norm(c.f).split(" ");
+  if (w.length === 1 && w[0].length >= 4) {
+    const m = new RegExp("\\b" + reEsc(w[0].slice(0, Math.max(3, w[0].length - 2))) + "\\w*", "i").exec(ex);
+    if (m) return [[m.index, m.index + m[0].length]];
+  }
+  return [];
+}
+function sentence(c, mode, hint) {
+  const t = cleanEx(c), g = gaps(c); let out = "", last = 0;
+  for (const [s, e] of g) {
+    out += esc(t.slice(last, s));
+    const word = t.slice(s, e);
+    if (mode === "bold") out += `<b>${esc(word)}</b>`;
+    else out += `<span class="gap">${hint ? esc(word.split(" ").map(x => x[0] + "·".repeat(x.length - 1)).join(" ")) : "&nbsp;".repeat(6)}</span>`;
+    last = e;
+  }
+  return out + esc(t.slice(last));
+}
+const gapAnswer = c => { const t = cleanEx(c); return gaps(c).map(([s, e]) => t.slice(s, e)).join(" "); };
+
+/* ───────── интервальные повторения ───────── */
+const DAY = 864e5, MODES = {
+  en_ru: {ic: "🃏", t: "EN → RU", d: "Видишь английское — вспоминаешь перевод"},
+  ru_en: {ic: "🔁", t: "RU → EN", d: "Видишь русское — вспоминаешь английское"},
+  type: {ic: "⌨️", t: "Написать ответ", d: "Пишешь слово сам, я проверяю"},
+  cloze: {ic: "🧩", t: "Предложения", d: "Вставь слово в пример"},
+};
+const key = (cid, m) => cid + "|" + m;
+const rev = (cid, m) => S.prog[key(cid, m)] || {e: 2.5, i: 0, d: 0, r: 0};
+function nextState(r, g) {
+  const {e, i, r: reps} = r, fresh = reps === 0 || i < 1;
+  if (g === 0) return [10 / 1440, Math.max(1.3, e - .2)];
+  if (g === 1) return [fresh ? .25 : Math.max(1, i * 1.2), Math.max(1.3, e - .15)];
+  if (g === 2) return [fresh ? 1 : (i < 3 && reps === 1 ? 3 : i * e), e];
+  return [fresh ? 4 : Math.max(i * e * 1.3, i + 2), e + .15];
+}
+function fmt(d) {
+  const m = Math.round(d * 1440);
+  if (m < 60) return Math.max(1, m) + " мин";
+  if (m < 1410) return Math.round(m / 60) + " ч";
+  if (d < 30) return Math.round(d) + " дн";
+  if (d < 365) return Math.round(d / 30) + " мес";
+  return (d / 365).toFixed(1) + " г";
+}
+const today = () => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); };
+function applyGrade(cid, m, g) {
+  const r = rev(cid, m), [i, e] = nextState(r, g);
+  S.prog[key(cid, m)] = {e: +e.toFixed(2), i: +i.toFixed(3), d: Date.now() + i * DAY, r: r.r + 1};
+  S.days[today()] = (S.days[today()] || 0) + 1;
+  save();
+}
+function streak() {
+  const d = new Date(); let n = 0;
+  const k = x => x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0");
+  if (!S.days[k(d)]) d.setDate(d.getDate() - 1);
+  while (S.days[k(d)]) { n++; d.setDate(d.getDate() - 1); }
+  return n;
+}
+const cardsOf = deckId => deckId ? (S.decks.find(d => d.id === deckId)?.cards || []) : S.decks.flatMap(d => d.cards);
+const forMode = (cards, m) => m === "cloze" ? cards.filter(c => c.e) : cards;
+function counts(cards, m, limit = S.newLimit) {
+  const now = Date.now(); let due = 0, nw = 0;
+  for (const c of forMode(cards, m)) { const r = rev(c.id, m); if (r.r === 0) nw++; else if (r.d <= now) due++; }
+  return [due, Math.min(nw, limit)];
+}
+function level(c) {
+  let mx = 0, any = false;
+  for (const m in MODES) { const r = S.prog[key(c.id, m)]; if (r) { any = true; mx = Math.max(mx, r.i); } }
+  return mx >= 21 ? 2 : any ? 1 : 0;
+}
+function deckStats(cards) {
+  let learn = 0, done = 0;
+  for (const c of cards) { const l = level(c); if (l === 1) learn++; if (l === 2) done++; }
+  return {total: cards.length, learn, done};
+}
+const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+/* ───────── навигация ───────── */
+let view = "home", curDeck = 0, sess = null;
+const $ = id => document.getElementById(id);
+const PARENT = {deck: "home", import: "home", settings: "home", list: "deck", done: "deck", study: "deck"};
+function go(v) {
+  if (v === "deck" && !curDeck && !S.decks.length) v = "home";
+  view = v;
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
+  ({home: renderHome, deck: renderDeck, import: renderImport, list: renderList, settings: renderSettings}[v] || (() => {}))();
+  if (tg) { v === "home" ? tg.BackButton.hide() : tg.BackButton.show(); }
+  window.scrollTo(0, 0);
+}
+function back() { if (view === "study") return endSession(true); go(PARENT[view] || "home"); }
+function haptic(type) { try { tg && tg.HapticFeedback[type === "sel" ? "selectionChanged" : "impactOccurred"](type === "sel" ? undefined : type); } catch (e) {} }
+function notify(t) { try { tg && tg.HapticFeedback.notificationOccurred(t); } catch (e) {} }
+let toastT;
+function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2400); }
+const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11) ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+
+/* ───────── экраны ───────── */
+function renderHome() {
+  const all = cardsOf(0), st = deckStats(all);
+  const due = Object.keys(MODES).reduce((s, m) => s + counts(all, m, 0)[0], 0);
+  $("s-due").textContent = due; $("s-learn").textContent = st.learn; $("s-done").textContent = st.done;
+  $("s-bar").style.width = (st.total ? 100 * st.done / st.total : 0) + "%";
+  const k = streak();
+  $("s-streak").textContent = k ? `🔥 ${k} ${plural(k, "день", "дня", "дней")} подряд` : "Начни серию сегодня 🔥";
+  let h = "";
+  for (const d of S.decks) {
+    const dd = Object.keys(MODES).reduce((s, m) => s + counts(d.cards, m, 0)[0], 0);
+    const s = deckStats(d.cards);
+    h += `<button class="row" onclick="openDeck(${d.id})"><div class="ic">📘</div><div class="t"><b>${esc(d.name)}</b><span>${d.cards.length} ${plural(d.cards.length, "карточка", "карточки", "карточек")} · 🌳 ${s.done}</span></div>${dd ? `<span class="pill due">🔁 ${dd}</span>` : ""}</button>`;
+  }
+  if (S.decks.length > 1) h += `<button class="row" onclick="openDeck(0)"><div class="ic">▶️</div><div class="t"><b>Все колоды сразу</b><span>Смешать всё в одну тренировку</span></div></button>`;
+  if (!S.decks.length) h = `<div class="box center"><div style="font-size:40px">👋</div><b>Пока нет колод</b><p class="muted small">Загрузи готовую колоду Education или добавь свой .txt</p><button class="btn" onclick="loadStarter()">📥 Загрузить Education (${EDU.length})</button></div>`;
+  $("decks").innerHTML = h;
+}
+function openDeck(id) { curDeck = id; go("deck"); }
+function renderDeck() {
+  const deck = S.decks.find(d => d.id === curDeck), cards = cardsOf(curDeck), st = deckStats(cards);
+  $("d-name").textContent = deck ? "📘 " + deck.name : "▶️ Все колоды";
+  $("d-total").textContent = st.total; $("d-learn").textContent = st.learn; $("d-done").textContent = st.done;
+  $("d-bar").style.width = (st.total ? 100 * st.done / st.total : 0) + "%";
+  $("d-actions").style.display = deck ? "" : "none";
+  let h = "";
+  for (const [m, info] of Object.entries(MODES)) {
+    if (m === "cloze" && !cards.some(c => c.e)) continue;
+    const [due, nw] = counts(cards, m);
+    const pills = (due ? `<span class="pill due">🔁 ${due}</span> ` : "") + (nw ? `<span class="pill">🆕 ${nw}</span>` : "") || `<span class="pill ok">✓</span>`;
+    h += `<button class="row" onclick="startSession('${m}')"><div class="ic">${info.ic}</div><div class="t"><b>${info.t}</b><span>${info.d}</span></div><div>${pills}</div></button>`;
+  }
+  $("modes").innerHTML = h;
+}
+function renderList() {
+  const deck = S.decks.find(d => d.id === curDeck);
+  $("l-name").textContent = deck ? deck.name : "Все карточки";
+  const q = norm($("l-search").value || "");
+  const items = cardsOf(curDeck).filter(c => !q || norm(c.f + " " + c.b).includes(q));
+  $("l-items").innerHTML = items.map(c => `<div class="it"><div>${["🆕", "🌱", "🌳"][level(c)]}</div><div><b>${esc(c.f)}</b> — ${esc(c.b)}${c.e ? `<div class="small muted">${sentence(c, "bold")}</div>` : ""}</div></div>`).join("") || `<div class="muted center">Ничего не найдено</div>`;
+}
+function renderImport() {
+  $("starter-box").innerHTML = S.decks.some(d => d.name === "Education") ? "" :
+    `<div class="btns"><button class="btn sec" onclick="loadStarter()">📥 Загрузить готовую колоду Education (${EDU.length})</button></div>`;
+}
+function renderSettings() {
+  $("set-new").innerHTML = [5, 10, 15, 20, 30].map(n => `<button class="${S.newLimit === n ? "on" : ""}" onclick="S.newLimit=${n};save();renderSettings();haptic('sel')">${n}</button>`).join("");
+  $("set-voice").innerHTML = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 American"], ["off", "🔇 Выкл"]].map(([v, t]) => `<button class="${S.voice === v ? "on" : ""}" onclick="S.voice='${v}';save();renderSettings();haptic('sel')">${t}</button>`).join("");
+  $("set-info").innerHTML = (cloudOk ? "☁️ Прогресс хранится в облаке Telegram и синхронизируется между телефоном и компьютером." : "💾 Прогресс хранится на этом устройстве.") + `<br><br>Оценки: 😵 Снова — покажу ещё раз в этой тренировке, 😐 Трудно — скоро, 🙂 Помню — обычный интервал, 😎 Легко — надолго.`;
+}
+function loadStarter() {
+  const r = importCards("Education", EDU);
+  notify("success"); toast(`Добавлено ${r.added} карточек`);
+  openDeck(r.deck.id);
+}
+function importPaste() {
+  const {cards, bad} = parseText($("paste").value);
+  if (!cards.length) { notify("error"); return toast("Не нашёл карточек. Проверь формат ниже 👇"); }
+  const r = importCards(($("imp-name").value || "Мои слова").trim().slice(0, 40), cards);
+  $("paste").value = ""; $("imp-name").value = "";
+  notify("success"); toast(`➕ ${r.added}` + (r.skipped ? ` · уже были ${r.skipped}` : "") + (bad ? ` · не понял строк: ${bad}` : ""));
+  openDeck(r.deck.id);
+}
+$("file").addEventListener("change", async ev => {
+  const f = ev.target.files[0]; ev.target.value = "";
+  if (!f) return;
+  const buf = await f.arrayBuffer();
+  let text = new TextDecoder("utf-8").decode(buf);
+  if (text.includes("\uFFFD")) text = new TextDecoder("windows-1251").decode(buf);
+  const {cards, bad} = parseText(text);
+  if (!cards.length) { notify("error"); return toast("В файле не нашёл карточек 😕"); }
+  const name = ($("imp-name").value || f.name.replace(/\.[^.]+$/, "").replace(/_/g, " ")).trim().slice(0, 40) || "Мои слова";
+  const r = importCards(name, cards);
+  notify("success"); toast(`Колода «${name}»: ➕ ${r.added}` + (r.skipped ? ` · уже были ${r.skipped}` : "") + (bad ? ` · не понял: ${bad}` : ""));
+  openDeck(r.deck.id);
+});
+function exportDeck() {
+  const d = S.decks.find(x => x.id === curDeck); if (!d) return;
+  const txt = d.cards.map(c => [c.f, c.b, c.e, c.t].join("\t").replace(/\t+$/, "")).join("\n");
+  const done = () => { notify("success"); toast("Скопировано. Вставь в файл .txt или в Anki"); };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done);
+}
+function fallbackCopy(txt, done) {
+  const ta = document.createElement("textarea"); ta.value = txt; document.body.appendChild(ta); ta.select();
+  try { document.execCommand("copy"); done(); } catch (e) { toast("Не получилось скопировать"); }
+  ta.remove();
+}
+function deleteDeck() {
+  const d = S.decks.find(x => x.id === curDeck); if (!d) return;
+  const doIt = ok => { if (!ok) return; for (const c of d.cards) for (const m in MODES) delete S.prog[key(c.id, m)]; S.decks = S.decks.filter(x => x !== d); save(true); toast("Колода удалена"); go("home"); };
+  if (tg && tg.showConfirm && tg.isVersionAtLeast("6.2")) tg.showConfirm(`Удалить «${d.name}» вместе с прогрессом?`, doIt); else doIt(confirm(`Удалить «${d.name}»?`));
+}
+
+/* ───────── тренировка ───────── */
+function startSession(mode, cram) {
+  const cards = forMode(cardsOf(curDeck), mode), now = Date.now();
+  let queue;
+  if (cram) queue = shuffle(cards.slice()).slice(0, 30);
+  else {
+    const due = shuffle(cards.filter(c => { const r = rev(c.id, mode); return r.r > 0 && r.d <= now; })).slice(0, 100);
+    const nw = cards.filter(c => rev(c.id, mode).r === 0).slice(0, S.newLimit);
+    queue = due.slice();
+    nw.forEach((c, i) => queue.splice(Math.min(queue.length, (i + 1) * 3), 0, c));
+  }
+  if (!queue.length) { notify("success"); toast("✅ Тут всё повторено! Попробуй «Повторить всё»"); return; }
+  sess = {mode, cram: !!cram, queue: queue.map(c => c.id), done: 0, correct: 0, retry: new Set()};
+  haptic("medium");
+  go("study"); nextCard();
+}
+function startCram() {
+  const h = Object.entries(MODES).map(([m, i]) => `<button class="row" onclick="startSession('${m}',true)"><div class="ic">${i.ic}</div><div class="t"><b>${i.t}</b><span>${i.d}</span></div></button>`).join("");
+  $("modes").innerHTML = `<div class="small muted" style="margin:0 4px 8px">🔀 Выбери режим для повторения всего:</div>` + h + `<button class="btn ghost" onclick="renderDeck()">Отмена</button>`;
+  $("modes").scrollIntoView({behavior: "smooth"});
+}
+const cardById = id => { for (const d of S.decks) { const c = d.cards.find(x => x.id === id); if (c) return c; } return null; };
+let cur = null, st = {};
+function nextCard() {
+  if (!sess.queue.length) return endSession(false);
+  cur = cardById(sess.queue[0]);
+  if (!cur) { sess.queue.shift(); return nextCard(); }
+  st = {revealed: false, hint: false, verdict: "", typed: ""};
+  renderCard(true);
+}
+function progressBar() {
+  const left = sess.queue.length, tot = sess.done + left;
+  $("st-bar").style.width = (100 * sess.done / tot) + "%";
+  $("st-cnt").textContent = `${sess.done + 1}/${tot}`;
+  $("st-mode").textContent = MODES[sess.mode].ic + " " + MODES[sess.mode].t + (sess.cram ? " · без расписания" : "");
+}
+function gradeButtons(preset) {
+  const r = rev(cur.id, sess.mode);
+  const L = [["😵", "Снова"], ["😐", "Трудно"], ["🙂", "Помню"], ["😎", "Легко"]];
+  return `<div class="grades">` + L.map(([e, t], g) => `<button class="g g${g} ${preset === g ? "pre" : ""}" onclick="grade(${g})"><span class="e">${e}</span>${t}<small>${g ? fmt(nextState(r, g)[0]) : "ещё раз"}</small></button>`).join("") + `</div>`;
+}
+const exBlock = c => c.e ? `<div class="divider"></div><div class="ex">${sentence(c, "bold")}</div>${c.t ? `<div class="blur" title="нажми, чтобы увидеть перевод" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(c.t)}</div>` : ""}` : "";
+const speakBtn = (what) => voiceOk() ? `<button class="speak" onclick="event.stopPropagation();speak(${what === "e" ? "cleanEx(cur)" : "cur.f"})">🔊</button>` : "";
+
+function renderCard(fresh) {
+  progressBar();
+  const m = sess.mode, c = cur, body = $("st-body");
+  const F = esc(c.f), B = esc(c.b);
+  if (m === "en_ru" || m === "ru_en") {
+    const [front, backTop, backMain, fl1, fl2] = m === "en_ru" ? [F, F, B, "🇬🇧 English", "🇷🇺 Перевод"] : [B, B, F, "🇷🇺 Русский", "🇬🇧 English"];
+    if (fresh) {
+      body.innerHTML = `
+        <div class="scene" onclick="reveal()"><div class="flip" id="flip">
+          <div class="face">${m === "en_ru" ? speakBtn("w") : ""}<div class="flag">${fl1}</div><div class="word">${front}</div><div class="tap">нажми, чтобы перевернуть</div></div>
+          <div class="face b" id="backface"></div>
+        </div></div>
+        <div id="actions"><button class="btn" onclick="reveal()">Показать ответ</button></div>`;
+    }
+    if (st.revealed) {
+      $("backface").innerHTML = `${speakBtn("w")}<div class="flag">${fl2}</div><div class="small muted">${backTop}</div><div class="word" style="margin-top:6px">${backMain}</div>${exBlock(c)}`;
+      $("flip").classList.add("back");
+      fitFlip();
+      $("actions").innerHTML = gradeButtons();
+    }
+    return;
+  }
+  if (m === "type") {
+    if (!st.revealed) {
+      const hint = st.hint ? `<div class="small" style="margin-top:10px;color:var(--accent);letter-spacing:1px">💡 ${esc(c.f.split("/")[0].replace(/\([^)]*\)/g, "").trim().split(" ").map(w => w[0] + "·".repeat(w.length - 1)).join(" "))}</div>` : "";
+      body.innerHTML = `
+        <div class="panel"><div class="flag">🇷🇺 Напиши по-английски</div><div class="word">${B}</div>${hint}</div>
+        <form onsubmit="event.preventDefault();submitTyped()"><input class="inp" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ответ…"></form>
+        <div class="btns"><button class="btn" onclick="submitTyped()">Проверить</button></div>
+        <div class="btns two"><button class="btn sec" onclick="st.hint=true;renderCard()">💡 Подсказка</button><button class="btn ghost" onclick="dontKnow()">🤷 Не знаю</button></div>`;
+      focusInput();
+    } else body.innerHTML = resultPanel(`<div class="small muted">${B}</div><div class="word" style="margin-top:6px">${F}</div>${exBlock(c)}`);
+    return;
+  }
+  // cloze
+  const hasGap = gaps(c).length > 0;
+  if (!st.revealed) {
+    const tr = c.t ? `<div class="muted small" style="margin-top:12px">🇷🇺 ${esc(c.t)}</div>` : "";
+    if (hasGap) {
+      body.innerHTML = `
+        <div class="panel"><div class="flag">🧩 Вставь пропущенное</div><div class="sentence">${sentence(c, "gap", st.hint)}</div>${tr}
+          <div class="small" style="margin-top:12px">💭 <b>${B}</b></div></div>
+        <form onsubmit="event.preventDefault();submitTyped()"><input class="inp" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Пропущенное слово…"></form>
+        <div class="btns"><button class="btn" onclick="submitTyped()">Проверить</button></div>
+        <div class="btns two"><button class="btn sec" onclick="st.hint=true;renderCard()">💡 Первые буквы</button><button class="btn ghost" onclick="st.revealed=true;renderCard()">👁 Показать</button></div>`;
+      focusInput();
+    } else {
+      body.innerHTML = `
+        <div class="panel"><div class="flag">🧩 Переведи на английский</div><div class="sentence">${esc(c.t || c.b)}</div>
+          <div class="small" style="margin-top:12px">💭 используй: <b>${B}</b></div></div>
+        <div class="btns"><button class="btn" onclick="st.revealed=true;renderCard()">Показать</button></div>`;
+    }
+  } else {
+    body.innerHTML = resultPanel(`${speakBtn("e")}<div class="sentence">${sentence(c, "bold")}</div>${c.t ? `<div class="blur" title="нажми, чтобы увидеть перевод" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(c.t)}</div>` : ""}<div class="divider"></div><div><b>${F}</b> — ${B}</div>`);
+  }
+}
+function resultPanel(inner) {
+  let v = "", preset;
+  if (st.verdict === "ok") { v = `<div class="verdict ok">✅ Верно!</div>`; preset = st.hint ? 1 : 2; }
+  else if (st.verdict === "almost") { v = `<div class="verdict almost">🟡 Почти!</div><div class="yours">Ты написал: <s>${esc(st.typed)}</s></div>`; preset = 1; }
+  else if (st.verdict === "wrong") { v = st.typed ? `<div class="verdict wrong">❌ Не совсем</div><div class="yours">Ты написал: <s>${esc(st.typed)}</s></div>` : `<div class="verdict">📖 Запоминаем</div>`; preset = 0; }
+  const right = (st.verdict === "almost" || st.verdict === "wrong") && st.typed ? `<div class="btns"><button class="btn ghost" onclick="grade(2)">✔️ Я был прав — засчитать</button></div>` : "";
+  return `<div class="panel">${sess.mode === "type" ? speakBtn("w") : ""}${v}${inner}</div>${gradeButtons(preset)}${right}`;
+}
+function focusInput() { setTimeout(() => { const i = $("answer"); i && i.focus(); }, 60); }
+function fitFlip() {
+  const f = $("flip"), b = $("backface");
+  if (!f || !b) return;
+  b.style.position = "relative"; const h = b.scrollHeight; b.style.position = "";
+  f.style.minHeight = Math.max(300, h) + "px";
+}
+function reveal() {
+  if (st.revealed) return;
+  st.revealed = true; haptic("light"); renderCard();
+}
+function dontKnow() { st.revealed = true; st.verdict = "wrong"; st.typed = ""; renderCard(); }
+function submitTyped() {
+  const i = $("answer"); const text = (i && i.value || "").trim();
+  if (!text) { i && i.focus(); return; }
+  const expected = sess.mode === "type" ? variants(cur.f) : [norm(gapAnswer(cur)), ...variants(cur.f)];
+  st.typed = text.slice(0, 200); st.verdict = check(text, expected); st.revealed = true;
+  notify(st.verdict === "ok" ? "success" : st.verdict === "almost" ? "warning" : "error");
+  if (i) i.blur();
+  renderCard();
+}
+function grade(g) {
+  const id = cur.id;
+  if (!sess.cram) applyGrade(id, sess.mode, g);
+  if (sess.queue[0] === id) sess.queue.shift();
+  if (g === 0) { sess.queue.splice(Math.min(sess.queue.length, 3), 0, id); sess.retry.add(id); }
+  else { sess.done++; if (g >= 2 && !sess.retry.has(id)) sess.correct++; }
+  haptic(g === 0 ? "heavy" : "light");
+  nextCard();
+}
+function endSession(stopped) {
+  if (!sess) return go("deck");
+  const s = sess; sess = null;
+  if (stopped && !s.done) return go("deck");
+  const pct = s.done ? Math.round(100 * s.correct / s.done) : 0;
+  $("r-emoji").textContent = pct >= 90 ? "🏆" : pct >= 70 ? "🎉" : "💪";
+  $("r-title").textContent = pct >= 90 ? "Отлично!" : pct >= 70 ? "Хорошая работа!" : "Готово, так держать!";
+  $("r-n").textContent = s.done; $("r-pct").textContent = pct + "%"; $("r-streak").textContent = streak();
+  const dues = forMode(cardsOf(curDeck), s.mode).map(c => rev(c.id, s.mode)).filter(r => r.r > 0).map(r => r.d);
+  const nxt = dues.length ? Math.min(...dues) : 0;
+  $("r-next").textContent = nxt ? "⏰ Следующее повторение " + (nxt <= Date.now() ? "уже можно" : "через " + fmt((nxt - Date.now()) / DAY)) : "";
+  notify("success");
+  save(true);
+  view = "done";
+  document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-done"));
+}
+
+/* ───────── озвучка ───────── */
+function voiceOk() { return S.voice !== "off" && "speechSynthesis" in window; }
+function speak(text) {
+  if (!voiceOk()) return;
+  const u = new SpeechSynthesisUtterance(text.replace(/\([^)]*\)/g, "").replace(/…/g, "").replace(/\//g, ","));
+  u.lang = S.voice; u.rate = .9;
+  const v = speechSynthesis.getVoices().find(v => v.lang.replace("_", "-") === S.voice) || speechSynthesis.getVoices().find(v => v.lang.startsWith("en"));
+  if (v) u.voice = v;
+  speechSynthesis.cancel(); speechSynthesis.speak(u);
+}
+
+/* ───────── старт ───────── */
+document.addEventListener("keydown", e => {
+  if (view !== "study" || !sess || e.target.tagName === "INPUT") return;
+  if ((e.key === " " || e.key === "Enter") && !st.revealed && (sess.mode === "en_ru" || sess.mode === "ru_en")) { e.preventDefault(); reveal(); }
+  else if (st.revealed && ["1", "2", "3", "4"].includes(e.key)) grade(+e.key - 1);
+});
+(async () => {
+  if (tg) {
+    tg.ready(); tg.expand();
+    try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); } catch (e) {}
+    try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
+    tg.BackButton.onClick(back);
+  }
+  await load();
+  go("home");
+})();
+</script>
+</body>
+</html>
