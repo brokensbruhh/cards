@@ -3,216 +3,236 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
-<title>Карточки IELTS</title>
+<title>Карточки</title>
 <script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Literata:opsz,wght@7..72,400;7..72,600;7..72,700&family=Onest:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 <style>
 :root{
-  --bg:var(--tg-theme-bg-color,#f4f5f9);
-  --card:var(--tg-theme-section-bg-color,var(--tg-theme-secondary-bg-color,#fff));
-  --text:var(--tg-theme-text-color,#15171c);
-  --hint:var(--tg-theme-hint-color,#8a8f9c);
-  --accent:var(--tg-theme-button-color,#5b6cff);
-  --accent-text:var(--tg-theme-button-text-color,#fff);
-  --sep:color-mix(in srgb,var(--hint) 22%,transparent);
-  --soft:color-mix(in srgb,var(--accent) 12%,transparent);
-  --red:#ff5c6c;--orange:#ff9f43;--green:#2ecc71;--blue:#3fa9ff;
-  --r:20px;
+  --bg:#EDE8DE; --paper:#FBF8F1; --ink:#1C1B18; --muted:#7A7468; --line:rgba(28,27,24,.13);
+  --rule:rgba(64,104,160,.16); --red:#B8432F; --amber:#B07D22; --green:#3B6B4E;
+  --serif:"Literata",Georgia,serif; --sans:"Onest",-apple-system,"Segoe UI",sans-serif; --mono:"JetBrains Mono",ui-monospace,monospace;
+  --shadow:0 1px 0 rgba(28,27,24,.06),0 10px 24px -14px rgba(28,27,24,.35);
+}
+[data-theme=dark]{
+  --bg:#151412; --paper:#201E1B; --ink:#ECE5D6; --muted:#918A7C; --line:rgba(236,229,214,.12);
+  --rule:rgba(140,170,220,.09); --red:#E07058; --amber:#D7A447; --green:#86B696;
+  --shadow:0 1px 0 rgba(0,0,0,.4),0 12px 28px -16px rgba(0,0,0,.8);
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;background:var(--bg);color:var(--text);font:16px/1.4 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,sans-serif}
-body{padding:16px 16px calc(24px + env(safe-area-inset-bottom));min-height:100vh}
-button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
-.view{display:none;animation:in .25s ease}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 var(--sans)}
+body{padding:18px 18px calc(28px + env(safe-area-inset-bottom));min-height:100vh}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer;padding:0}
+.view{display:none;animation:in .22s ease-out}
 .view.on{display:block}
-@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
-h1{font-size:26px;margin:4px 0 14px;letter-spacing:-.5px}
-h2{font-size:20px;margin:6px 0 12px}
-.muted{color:var(--hint)}
+@keyframes in{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.kicker{font:500 11px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font:700 34px/1.05 var(--serif);letter-spacing:-.02em;margin:8px 0 18px}
+h2{font:700 26px/1.1 var(--serif);letter-spacing:-.015em;margin:8px 0 16px}
+.muted{color:var(--muted)}
 .small{font-size:13px}
-.box{background:var(--card);border-radius:var(--r);padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(0,0,0,.04)}
-.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;text-align:center}
-.stat b{display:block;font-size:24px;letter-spacing:-.5px}
-.stat span{font-size:12px;color:var(--hint)}
-.prog{height:8px;border-radius:8px;background:var(--sep);overflow:hidden;margin-top:14px}
-.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--green));border-radius:8px;transition:width .4s}
-.row{display:flex;align-items:center;gap:12px;padding:14px 16px;background:var(--card);border-radius:16px;margin-bottom:8px;width:100%;text-align:left;transition:transform .1s}
-.row:active{transform:scale(.98)}
-.row .ic{width:42px;height:42px;border-radius:12px;display:grid;place-items:center;font-size:22px;background:var(--soft);flex:none}
-.row .t{flex:1;min-width:0}
-.row .t b{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.row .t span{font-size:13px;color:var(--hint)}
-.pill{font-size:12px;font-weight:600;padding:4px 9px;border-radius:20px;background:var(--soft);color:var(--accent);white-space:nowrap}
-.pill.due{background:color-mix(in srgb,var(--orange) 18%,transparent);color:var(--orange)}
-.pill.ok{background:color-mix(in srgb,var(--green) 18%,transparent);color:var(--green)}
-.btn{display:block;width:100%;padding:15px;border-radius:14px;background:var(--accent);color:var(--accent-text);font-weight:600;font-size:16px;text-align:center;transition:transform .1s,opacity .2s}
-.btn:active{transform:scale(.98)}
-.btn.sec{background:var(--soft);color:var(--accent)}
-.btn.ghost{background:transparent;color:var(--hint);font-weight:500}
-.btn.danger{background:color-mix(in srgb,var(--red) 14%,transparent);color:var(--red)}
+.center{text-align:center}
+/* сводка */
+.tally{display:grid;grid-template-columns:repeat(3,1fr);border-top:1px solid var(--ink);border-bottom:1px solid var(--line);margin-bottom:6px}
+.tally div{padding:12px 0 10px}
+.tally div+div{border-left:1px solid var(--line);padding-left:14px}
+.tally b{display:block;font:600 32px/1 var(--serif);letter-spacing:-.02em}
+.tally span{font:500 10.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted)}
+.tally .hot b{color:var(--red)}
+.meter{height:3px;background:var(--line);margin:0 0 8px}
+.meter i{display:block;height:100%;background:var(--green);transition:width .4s}
+.streak{font:500 12px var(--mono);color:var(--muted);letter-spacing:.04em}
+.section{display:flex;justify-content:space-between;align-items:baseline;margin:28px 0 10px}
+/* строки */
+.item{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:16px 2px;border-bottom:1px solid var(--line);transition:background .15s}
+.item:active{background:var(--line)}
+.item .n{font:500 12px var(--mono);color:var(--muted);width:20px;flex:none}
+.item .t{flex:1;min-width:0}
+.item .t b{display:block;font:600 19px/1.2 var(--serif);letter-spacing:-.01em}
+.item .t span{display:block;font-size:13px;color:var(--muted);margin-top:3px}
+.item .c{font:500 12px var(--mono);text-align:right;white-space:nowrap;line-height:1.5}
+.item .c .due{color:var(--red)} .item .c .new{color:var(--muted)} .item .c .ok{color:var(--green)}
+.item .arr{color:var(--muted);font-size:18px}
+/* кнопки */
+.btn{display:block;width:100%;padding:15px;border-radius:10px;background:var(--ink);color:var(--paper);font-weight:600;font-size:15.5px;text-align:center;transition:transform .1s,opacity .15s;letter-spacing:.01em}
+.btn:active{transform:translateY(1px);opacity:.9}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.btn.text{background:transparent;color:var(--muted);font-weight:500}
+.btn.warn{background:transparent;color:var(--red);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--red) 35%,transparent)}
 .btns{display:grid;gap:8px;margin-top:10px}
 .btns.two{grid-template-columns:1fr 1fr}
-.label{font-size:13px;color:var(--hint);text-transform:uppercase;letter-spacing:.4px;margin:18px 4px 8px}
 /* учёба */
-.top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
-.top .prog{flex:1;margin:0}
-.top .cnt{font-size:13px;color:var(--hint);min-width:44px;text-align:right}
-.x{width:34px;height:34px;border-radius:50%;background:var(--card);display:grid;place-items:center;font-size:16px;color:var(--hint)}
-.modetag{font-size:13px;color:var(--hint);margin-bottom:8px;text-align:center}
-.scene{perspective:1200px;margin-bottom:14px}
-.flip{position:relative;min-height:300px;transition:transform .5s cubic-bezier(.3,.7,.3,1);transform-style:preserve-3d}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:16px}
+.top .bar{flex:1;height:3px;background:var(--line)}
+.top .bar i{display:block;height:100%;background:var(--ink);transition:width .3s}
+.top .cnt{font:500 12px var(--mono);color:var(--muted)}
+.close{font:500 12px var(--mono);color:var(--muted);letter-spacing:.08em;text-transform:uppercase}
+.scene{perspective:1400px;margin-bottom:14px}
+.flip{position:relative;min-height:290px;transition:transform .55s cubic-bezier(.3,.7,.25,1);transform-style:preserve-3d}
 .flip.back{transform:rotateY(180deg)}
-.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;background:var(--card);border-radius:26px;padding:24px 20px;display:flex;flex-direction:column;justify-content:center;align-items:center;text-align:center;box-shadow:0 8px 30px rgba(0,0,0,.08)}
+.card{background:var(--paper);border-radius:6px;box-shadow:var(--shadow);position:relative;overflow:hidden;
+  background-image:linear-gradient(var(--paper),var(--paper)),repeating-linear-gradient(to bottom,transparent 0 31px,var(--rule) 31px 32px);
+  background-size:100% 52px,100% 100%;background-repeat:no-repeat,repeat;background-position:0 0,0 20px}
+.card::before{content:"";position:absolute;left:0;right:0;top:51px;height:1.5px;background:color-mix(in srgb,var(--red) 55%,transparent)}
+.face{position:absolute;inset:0;backface-visibility:hidden;-webkit-backface-visibility:hidden;padding:16px 22px 26px;display:flex;flex-direction:column}
 .face.b{transform:rotateY(180deg)}
-.flag{font-size:13px;color:var(--hint);margin-bottom:10px}
-.word{font-size:28px;font-weight:700;letter-spacing:-.4px;line-height:1.2;word-break:break-word}
-.trans{font-size:20px;margin-top:6px}
-.divider{width:40px;height:3px;border-radius:3px;background:var(--sep);margin:14px auto}
-.ex{font-size:16px;line-height:1.5;margin-top:4px}
-.ex b,.sentence b{color:var(--accent)}
-.blur{filter:blur(5px);transition:filter .2s;color:var(--hint);font-size:14px;margin-top:8px;cursor:pointer;user-select:none}
-.blur.open{filter:none}
-.tap{position:absolute;bottom:16px;left:0;right:0;font-size:13px;color:var(--hint)}
-.speak{position:absolute;top:14px;right:14px;width:38px;height:38px;border-radius:50%;background:var(--soft);font-size:18px;display:grid;place-items:center}
-.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.g{padding:10px 4px;border-radius:14px;background:var(--card);text-align:center;font-weight:600;font-size:14px;transition:transform .1s;border:2px solid transparent}
-.g:active{transform:scale(.95)}
-.g small{display:block;font-weight:500;font-size:11px;color:var(--hint);margin-top:2px}
-.g .e{font-size:22px;display:block}
-.g.pre{border-color:var(--accent)}
-.g0 .e{filter:drop-shadow(0 0 0 var(--red))}
-.panel{background:var(--card);border-radius:26px;padding:22px 20px;margin-bottom:14px;box-shadow:0 8px 30px rgba(0,0,0,.08);text-align:center;position:relative}
-.sentence{font-size:19px;line-height:1.55}
-.gap{display:inline-block;min-width:70px;border-bottom:2px solid var(--accent);color:var(--accent);font-weight:700;margin:0 2px;letter-spacing:1px}
-input.inp{width:100%;padding:15px 16px;border-radius:14px;border:2px solid var(--sep);background:var(--card);color:var(--text);font-size:17px;outline:none;transition:border-color .2s}
-input.inp:focus{border-color:var(--accent)}
-.verdict{font-weight:700;font-size:18px;margin-bottom:8px}
-.verdict.ok{color:var(--green)}.verdict.almost{color:var(--orange)}.verdict.wrong{color:var(--red)}
-.yours{font-size:14px;color:var(--hint);margin-bottom:6px}
-.yours s{color:var(--red)}
-textarea{width:100%;min-height:150px;padding:14px;border-radius:14px;border:2px solid var(--sep);background:var(--card);color:var(--text);font:14px/1.4 ui-monospace,Menlo,monospace;outline:none;resize:vertical}
-.drop{border:2px dashed color-mix(in srgb,var(--accent) 50%,transparent);border-radius:var(--r);padding:26px 16px;text-align:center;background:var(--soft);cursor:pointer}
-.drop b{color:var(--accent)}
-.list .it{padding:11px 0;border-bottom:1px solid var(--sep);display:flex;gap:10px}
-.list .it:last-child{border:0}
-.seg{display:flex;background:var(--sep);border-radius:12px;padding:3px;gap:3px}
-.seg button{flex:1;padding:9px 0;border-radius:10px;font-weight:600;font-size:14px;color:var(--hint)}
-.seg button.on{background:var(--card);color:var(--text);box-shadow:0 1px 3px rgba(0,0,0,.1)}
-.center{text-align:center}
-.big{font-size:64px;margin:20px 0 6px}
-.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(120px);background:rgba(20,20,25,.92);color:#fff;padding:11px 18px;border-radius:14px;font-size:14px;transition:transform .3s;z-index:9;max-width:90%;text-align:center}
+.cardhead{display:flex;justify-content:space-between;align-items:center;height:22px;margin-bottom:26px}
+.cardbody{flex:1;display:flex;flex-direction:column;justify-content:center;text-align:center}
+.word{font:600 30px/1.18 var(--serif);letter-spacing:-.015em;word-break:break-word}
+.sub{font-size:14px;color:var(--muted);margin-bottom:6px}
+.ex{font:400 16.5px/1.55 var(--serif);margin-top:18px;font-style:italic}
+.ex b,.sentence b{font-style:normal;font-weight:700;color:var(--red)}
+.tr{font-size:13.5px;color:var(--muted);margin-top:8px;cursor:pointer;user-select:none}
+.tr.hide{filter:blur(4.5px)}
+.tap{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);text-align:center}
+.speak{font:500 11px var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--muted);padding:4px 0 4px 10px}
+.panel{padding:16px 22px 24px;margin-bottom:14px}
+.sentence{font:400 20px/1.6 var(--serif)}
+.gap{display:inline-block;min-width:76px;border-bottom:2px solid var(--red);color:var(--red);font:500 15px var(--mono);letter-spacing:.12em;padding:0 2px;margin:0 2px}
+.hintw{font:500 15px var(--mono);letter-spacing:.14em;color:var(--red);margin-top:12px}
+.clue{margin-top:16px;font-size:14px;color:var(--muted)}
+.clue b{color:var(--ink);font-weight:600}
+.field{position:relative}
+input.inp{width:100%;padding:15px 16px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:400 17px var(--sans);outline:none;transition:border-color .15s}
+input.inp:focus{border-color:var(--ink)}
+input.inp::placeholder{color:var(--muted)}
+.verdict{font:500 11px var(--mono);letter-spacing:.12em;text-transform:uppercase}
+.verdict.ok{color:var(--green)}.verdict.almost{color:var(--amber)}.verdict.wrong{color:var(--red)}
+.yours{font-size:14px;color:var(--muted);margin-top:4px}
+.yours s{text-decoration-color:var(--red)}
+.grades{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.g{padding:12px 2px 10px;border-radius:8px;background:var(--paper);text-align:center;font-weight:600;font-size:14px;box-shadow:inset 0 -3px 0 var(--gc),var(--shadow);transition:transform .1s}
+.g:active{transform:translateY(1px)}
+.g small{display:block;font:500 11px var(--mono);color:var(--muted);margin-top:3px}
+.g0{--gc:var(--red)}.g1{--gc:var(--amber)}.g2{--gc:var(--ink)}.g3{--gc:var(--green)}
+.g.pre{outline:1.5px solid var(--ink);outline-offset:2px}
+.ask{font:500 11px var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--muted);text-align:center;margin:4px 0 10px}
+/* импорт, список, настройки */
+textarea{width:100%;min-height:140px;padding:14px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:var(--ink);font:13px/1.5 var(--mono);outline:none;resize:vertical}
+textarea:focus{border-color:var(--ink)}
+.drop{display:block;border:1.5px dashed var(--muted);border-radius:10px;padding:26px 16px;text-align:center;cursor:pointer;background:var(--paper)}
+.drop b{font:600 19px var(--serif)}
+.note{font-size:13px;color:var(--muted);line-height:1.6;margin-top:18px;border-top:1px solid var(--line);padding-top:14px}
+code{font:12px var(--mono);background:var(--line);padding:1px 5px;border-radius:4px;color:var(--ink)}
+.list .it{padding:12px 0;border-bottom:1px solid var(--line);display:flex;gap:12px}
+.list .lv{font:500 10px var(--mono);letter-spacing:.08em;text-transform:uppercase;width:44px;flex:none;padding-top:4px}
+.lv0{color:var(--muted)}.lv1{color:var(--amber)}.lv2{color:var(--green)}
+.list b{font:600 16px var(--serif)}
+.seg{display:flex;border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.seg button{flex:1;padding:11px 0;font:500 14px var(--sans);color:var(--muted)}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button.on{background:var(--ink);color:var(--paper)}
+.big{font:700 72px/1 var(--serif);letter-spacing:-.03em;margin:34px 0 12px}
+.empty{padding:26px 0 8px}
+.empty p{font:400 17px/1.5 var(--serif);margin:0 0 18px}
+.toast{position:fixed;left:50%;bottom:calc(26px + env(safe-area-inset-bottom));transform:translateX(-50%) translateY(140px);background:var(--ink);color:var(--paper);padding:11px 16px;border-radius:8px;font-size:14px;transition:transform .3s;z-index:9;max-width:88%;text-align:center}
 .toast.on{transform:translateX(-50%) translateY(0)}
-code{background:var(--sep);padding:1px 5px;border-radius:5px;font-size:13px}
 </style>
 </head>
 <body>
 
-<!-- ГЛАВНАЯ -->
 <section class="view" id="v-home">
-  <h1>📚 Карточки</h1>
-  <div class="box">
-    <div class="stats">
-      <div class="stat"><b id="s-due">0</b><span>🔁 повторить</span></div>
-      <div class="stat"><b id="s-learn">0</b><span>🌱 учу</span></div>
-      <div class="stat"><b id="s-done">0</b><span>🌳 выучено</span></div>
-    </div>
-    <div class="prog"><i id="s-bar" style="width:0"></i></div>
-    <div class="small muted" style="margin-top:10px;text-align:center" id="s-streak"></div>
+  <div class="kicker" id="today"></div>
+  <h1>Карточки</h1>
+  <div class="tally">
+    <div class="hot"><b id="s-due">0</b><span>повторить</span></div>
+    <div><b id="s-learn">0</b><span>учу</span></div>
+    <div><b id="s-done">0</b><span>выучено</span></div>
   </div>
-  <div class="label">Колоды</div>
+  <div class="meter"><i id="s-bar" style="width:0"></i></div>
+  <div class="streak" id="s-streak"></div>
+  <div class="section"><span class="kicker">Колоды</span></div>
   <div id="decks"></div>
-  <div class="btns">
-    <button class="btn sec" onclick="go('import')">＋ Добавить слова из .txt</button>
-    <button class="btn ghost" onclick="go('settings')">⚙️ Настройки</button>
+  <div class="btns" style="margin-top:22px">
+    <button class="btn line" onclick="go('import')">Добавить слова из .txt</button>
+    <button class="btn text" onclick="go('settings')">Настройки</button>
   </div>
 </section>
 
-<!-- КОЛОДА -->
 <section class="view" id="v-deck">
+  <div class="kicker">Колода</div>
   <h2 id="d-name"></h2>
-  <div class="box">
-    <div class="stats">
-      <div class="stat"><b id="d-total">0</b><span>карточек</span></div>
-      <div class="stat"><b id="d-learn">0</b><span>🌱 учу</span></div>
-      <div class="stat"><b id="d-done">0</b><span>🌳 выучено</span></div>
-    </div>
-    <div class="prog"><i id="d-bar"></i></div>
+  <div class="tally">
+    <div><b id="d-total">0</b><span>карточек</span></div>
+    <div><b id="d-learn">0</b><span>учу</span></div>
+    <div><b id="d-done">0</b><span>выучено</span></div>
   </div>
-  <div class="label">Как учим?</div>
+  <div class="meter"><i id="d-bar"></i></div>
+  <div class="section"><span class="kicker">Выбери режим</span><span class="kicker" style="text-transform:none;letter-spacing:.02em"><span style="color:var(--red)">повтор</span> / новые</span></div>
   <div id="modes"></div>
-  <div class="label">Ещё</div>
-  <button class="row" onclick="startCram()"><div class="ic">🔀</div><div class="t"><b>Повторить всё</b><span>30 случайных карточек, расписание не меняется</span></div></button>
-  <button class="row" onclick="go('list')"><div class="ic">📋</div><div class="t"><b>Список слов</b><span>Все карточки и их прогресс</span></div></button>
-  <div class="btns two" id="d-actions">
-    <button class="btn sec" onclick="exportDeck()">📤 Скачать</button>
-    <button class="btn danger" onclick="deleteDeck()">🗑 Удалить</button>
+  <div class="section"><span class="kicker">Ещё</span></div>
+  <button class="item" onclick="startCram()"><div class="t"><b>Прогнать всё</b><span>30 случайных карточек, расписание не меняется</span></div><span class="arr">→</span></button>
+  <button class="item" onclick="go('list')"><div class="t"><b>Список слов</b><span>Все карточки и прогресс по ним</span></div><span class="arr">→</span></button>
+  <div class="btns two" id="d-actions" style="margin-top:20px">
+    <button class="btn line" onclick="exportDeck()">Скопировать .txt</button>
+    <button class="btn warn" onclick="deleteDeck()">Удалить</button>
   </div>
 </section>
 
-<!-- УЧЁБА -->
 <section class="view" id="v-study">
   <div class="top">
-    <button class="x" onclick="endSession(true)">✕</button>
-    <div class="prog"><i id="st-bar"></i></div>
+    <button class="close" onclick="endSession(true)">Стоп</button>
+    <div class="bar"><i id="st-bar"></i></div>
     <div class="cnt" id="st-cnt"></div>
   </div>
-  <div class="modetag" id="st-mode"></div>
   <div id="st-body"></div>
 </section>
 
-<!-- ИТОГ -->
 <section class="view center" id="v-done">
-  <div class="big" id="r-emoji">🎉</div>
-  <h1 id="r-title">Готово!</h1>
-  <div class="box"><div class="stats">
-    <div class="stat"><b id="r-n">0</b><span>карточек</span></div>
-    <div class="stat"><b id="r-pct">0%</b><span>сразу вспомнил</span></div>
-    <div class="stat"><b id="r-streak">0</b><span>🔥 дней подряд</span></div>
-  </div></div>
-  <p class="muted" id="r-next"></p>
-  <div class="btns">
+  <div class="big" id="r-pct">0%</div>
+  <div class="kicker">вспомнил с первого раза</div>
+  <h2 id="r-title" style="margin-top:22px"></h2>
+  <div class="tally" style="text-align:left">
+    <div><b id="r-n">0</b><span>карточек</span></div>
+    <div><b id="r-streak">0</b><span>дней подряд</span></div>
+    <div><b id="r-next">—</b><span>след. повтор</span></div>
+  </div>
+  <div class="btns" style="margin-top:26px">
     <button class="btn" onclick="go('deck')">К колоде</button>
-    <button class="btn ghost" onclick="go('home')">На главную</button>
+    <button class="btn text" onclick="go('home')">На главную</button>
   </div>
 </section>
 
-<!-- ИМПОРТ -->
 <section class="view" id="v-import">
+  <div class="kicker">Импорт</div>
   <h2>Добавить слова</h2>
   <label class="drop" for="file">
-    <div style="font-size:34px">📄</div>
     <b>Выбрать .txt файл</b>
-    <div class="small muted">имя файла станет названием колоды</div>
+    <div class="small muted" style="margin-top:4px">имя файла станет названием колоды</div>
   </label>
   <input type="file" id="file" accept=".txt,.tsv,.csv,text/plain" hidden>
-  <div class="label">или вставь текст</div>
+  <div class="section"><span class="kicker">или вставь текст</span></div>
   <textarea id="paste" placeholder="fall behind	отставать&#10;peers | сверстники | I compare myself with my *peers*. | Я сравниваю себя со сверстниками."></textarea>
-  <div class="label">Название колоды</div>
+  <div class="section"><span class="kicker">Название колоды</span></div>
   <input class="inp" id="imp-name" placeholder="Мои слова">
   <div class="btns"><button class="btn" onclick="importPaste()">Добавить</button></div>
-  <div class="box small" style="margin-top:16px">
-    <b>Формат:</b> одна строка = одна карточка.<br>
+  <div class="note">
+    Одна строка — одна карточка:<br>
     <code>слово ⇥ перевод ⇥ пример ⇥ перевод примера</code><br>
-    Разделитель: Tab (как из Excel), <code>|</code>, <code>;</code> или <code> - </code>. Пример и его перевод можно не писать.<br>
-    Слово в <code>*звёздочках*</code> будет спрятано в режиме «Предложения».
+    Разделитель: Tab (как из Excel), <code>|</code>, <code>;</code> или <code> - </code>. Пример можно не писать.
+    Слово в <code>*звёздочках*</code> прячется в режиме «Предложения».
   </div>
   <div id="starter-box"></div>
 </section>
 
-<!-- СПИСОК -->
 <section class="view" id="v-list">
+  <div class="kicker">Список</div>
   <h2 id="l-name"></h2>
-  <input class="inp" id="l-search" placeholder="🔎 Поиск" oninput="renderList()" style="margin-bottom:12px">
-  <div class="box list" id="l-items"></div>
+  <input class="inp" id="l-search" placeholder="Поиск" oninput="renderList()" style="margin-bottom:6px">
+  <div class="list" id="l-items"></div>
 </section>
 
-<!-- НАСТРОЙКИ -->
 <section class="view" id="v-settings">
-  <h2>Настройки</h2>
-  <div class="label">Новых карточек за тренировку</div>
+  <div class="kicker">Настройки</div>
+  <h2>Как учимся</h2>
+  <div class="section"><span class="kicker">Новых карточек за раз</span></div>
   <div class="seg" id="set-new"></div>
-  <div class="label">Озвучка</div>
+  <div class="section"><span class="kicker">Озвучка</span></div>
   <div class="seg" id="set-voice"></div>
-  <div class="box small muted" style="margin-top:20px" id="set-info"></div>
+  <div class="section"><span class="kicker">Тема</span></div>
+  <div class="seg" id="set-theme"></div>
+  <div class="note" id="set-info"></div>
 </section>
 
 <div class="toast" id="toast"></div>
@@ -381,10 +401,10 @@ const gapAnswer = c => { const t = cleanEx(c); return gaps(c).map(([s, e]) => t.
 
 /* ───────── интервальные повторения ───────── */
 const DAY = 864e5, MODES = {
-  en_ru: {ic: "🃏", t: "EN → RU", d: "Видишь английское — вспоминаешь перевод"},
-  ru_en: {ic: "🔁", t: "RU → EN", d: "Видишь русское — вспоминаешь английское"},
-  type: {ic: "⌨️", t: "Написать ответ", d: "Пишешь слово сам, я проверяю"},
-  cloze: {ic: "🧩", t: "Предложения", d: "Вставь слово в пример"},
+  en_ru: {t: "Английский → русский", s: "EN → RU", d: "Видишь слово, вспоминаешь перевод. Можно вписать ответ"},
+  ru_en: {t: "Русский → английский", s: "RU → EN", d: "Главное для Writing. Можно вписать ответ"},
+  type: {t: "Напиши сам", s: "Письмо", d: "Видишь русское, пишешь английское, я проверяю"},
+  cloze: {t: "Предложения", s: "Пропуски", d: "Вписываешь слово в пример из эссе"},
 };
 const key = (cid, m) => cid + "|" + m;
 const rev = (cid, m) => S.prog[key(cid, m)] || {e: 2.5, i: 0, d: 0, r: 0};
@@ -436,6 +456,7 @@ function deckStats(cards) {
 }
 const shuffle = a => { for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
 
+
 /* ───────── навигация ───────── */
 let view = "home", curDeck = 0, sess = null;
 const $ = id => document.getElementById(id);
@@ -445,7 +466,7 @@ function go(v) {
   view = v;
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-" + v));
   ({home: renderHome, deck: renderDeck, import: renderImport, list: renderList, settings: renderSettings}[v] || (() => {}))();
-  if (tg) { v === "home" ? tg.BackButton.hide() : tg.BackButton.show(); }
+  if (tg && tg.BackButton) { v === "home" ? tg.BackButton.hide() : tg.BackButton.show(); }
   window.scrollTo(0, 0);
 }
 function back() { if (view === "study") return endSession(true); go(PARENT[view] || "home"); }
@@ -454,56 +475,75 @@ function notify(t) { try { tg && tg.HapticFeedback.notificationOccurred(t); } ca
 let toastT;
 function toast(t) { const el = $("toast"); el.textContent = t; el.classList.add("on"); clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("on"), 2400); }
 const plural = (n, a, b, c) => (n % 10 === 1 && n % 100 !== 11) ? a : (n % 10 >= 2 && n % 10 <= 4 && (n % 100 < 12 || n % 100 > 14)) ? b : c;
+const pad = n => String(n).padStart(2, "0");
+
+/* ───────── тема ───────── */
+function applyTheme() {
+  const pref = S.theme || "auto";
+  const dark = pref === "dark" || (pref === "auto" && (tg && tg.colorScheme ? tg.colorScheme === "dark" : matchMedia("(prefers-color-scheme: dark)").matches));
+  document.documentElement.dataset.theme = dark ? "dark" : "light";
+  const bg = getComputedStyle(document.documentElement).getPropertyValue("--bg").trim();
+  try { tg.setHeaderColor(bg); tg.setBackgroundColor(bg); tg.setBottomBarColor && tg.setBottomBarColor(bg); } catch (e) {}
+}
 
 /* ───────── экраны ───────── */
 function renderHome() {
+  const d = new Date();
+  $("today").textContent = d.toLocaleDateString("ru-RU", {weekday: "long", day: "numeric", month: "long"});
   const all = cardsOf(0), st = deckStats(all);
   const due = Object.keys(MODES).reduce((s, m) => s + counts(all, m, 0)[0], 0);
   $("s-due").textContent = due; $("s-learn").textContent = st.learn; $("s-done").textContent = st.done;
   $("s-bar").style.width = (st.total ? 100 * st.done / st.total : 0) + "%";
   const k = streak();
-  $("s-streak").textContent = k ? `🔥 ${k} ${plural(k, "день", "дня", "дней")} подряд` : "Начни серию сегодня 🔥";
+  $("s-streak").textContent = k ? `Серия: ${k} ${plural(k, "день", "дня", "дней")} подряд` : "Серия: начни сегодня";
   let h = "";
-  for (const d of S.decks) {
-    const dd = Object.keys(MODES).reduce((s, m) => s + counts(d.cards, m, 0)[0], 0);
-    const s = deckStats(d.cards);
-    h += `<button class="row" onclick="openDeck(${d.id})"><div class="ic">📘</div><div class="t"><b>${esc(d.name)}</b><span>${d.cards.length} ${plural(d.cards.length, "карточка", "карточки", "карточек")} · 🌳 ${s.done}</span></div>${dd ? `<span class="pill due">🔁 ${dd}</span>` : ""}</button>`;
-  }
-  if (S.decks.length > 1) h += `<button class="row" onclick="openDeck(0)"><div class="ic">▶️</div><div class="t"><b>Все колоды сразу</b><span>Смешать всё в одну тренировку</span></div></button>`;
-  if (!S.decks.length) h = `<div class="box center"><div style="font-size:40px">👋</div><b>Пока нет колод</b><p class="muted small">Загрузи готовую колоду Education или добавь свой .txt</p><button class="btn" onclick="loadStarter()">📥 Загрузить Education (${EDU.length})</button></div>`;
+  S.decks.forEach((dk, i) => {
+    const dd = Object.keys(MODES).reduce((s, m) => s + counts(dk.cards, m, 0)[0], 0);
+    const s = deckStats(dk.cards);
+    h += `<button class="item" onclick="openDeck(${dk.id})"><span class="n">${pad(i + 1)}</span><div class="t"><b>${esc(dk.name)}</b><span>${dk.cards.length} ${plural(dk.cards.length, "карточка", "карточки", "карточек")}, выучено ${s.done}</span></div><div class="c">${dd ? `<span class="due">${dd} повт.</span>` : `<span class="ok">готово</span>`}</div><span class="arr">→</span></button>`;
+  });
+  if (S.decks.length > 1) h += `<button class="item" onclick="openDeck(0)"><span class="n">∗</span><div class="t"><b>Все колоды</b><span>Смешать всё в одну тренировку</span></div><span class="arr">→</span></button>`;
+  if (!S.decks.length) h = `<div class="empty"><p>Колод пока нет. Начни с готовой колоды по теме Education: 82 слова и фразы, к каждой пример из эссе.</p><button class="btn" onclick="loadStarter()">Загрузить Education</button></div>`;
   $("decks").innerHTML = h;
 }
 function openDeck(id) { curDeck = id; go("deck"); }
 function renderDeck() {
   const deck = S.decks.find(d => d.id === curDeck), cards = cardsOf(curDeck), st = deckStats(cards);
-  $("d-name").textContent = deck ? "📘 " + deck.name : "▶️ Все колоды";
+  $("d-name").textContent = deck ? deck.name : "Все колоды";
   $("d-total").textContent = st.total; $("d-learn").textContent = st.learn; $("d-done").textContent = st.done;
   $("d-bar").style.width = (st.total ? 100 * st.done / st.total : 0) + "%";
   $("d-actions").style.display = deck ? "" : "none";
-  let h = "";
+  let h = "", i = 0;
   for (const [m, info] of Object.entries(MODES)) {
     if (m === "cloze" && !cards.some(c => c.e)) continue;
     const [due, nw] = counts(cards, m);
-    const pills = (due ? `<span class="pill due">🔁 ${due}</span> ` : "") + (nw ? `<span class="pill">🆕 ${nw}</span>` : "") || `<span class="pill ok">✓</span>`;
-    h += `<button class="row" onclick="startSession('${m}')"><div class="ic">${info.ic}</div><div class="t"><b>${info.t}</b><span>${info.d}</span></div><div>${pills}</div></button>`;
+    const c = due || nw ? `<span class="due">${due}</span> / <span class="new">+${nw}</span>` : `<span class="ok">всё</span>`;
+    h += `<button class="item" onclick="startSession('${m}')"><span class="n">${pad(++i)}</span><div class="t"><b>${info.t}</b><span>${info.d}</span></div><div class="c">${c}</div></button>`;
   }
   $("modes").innerHTML = h;
 }
+const LV = ["новое", "учу", "знаю"];
 function renderList() {
   const deck = S.decks.find(d => d.id === curDeck);
   $("l-name").textContent = deck ? deck.name : "Все карточки";
   const q = norm($("l-search").value || "");
   const items = cardsOf(curDeck).filter(c => !q || norm(c.f + " " + c.b).includes(q));
-  $("l-items").innerHTML = items.map(c => `<div class="it"><div>${["🆕", "🌱", "🌳"][level(c)]}</div><div><b>${esc(c.f)}</b> — ${esc(c.b)}${c.e ? `<div class="small muted">${sentence(c, "bold")}</div>` : ""}</div></div>`).join("") || `<div class="muted center">Ничего не найдено</div>`;
+  $("l-items").innerHTML = items.map(c => { const l = level(c); return `<div class="it"><div class="lv lv${l}">${LV[l]}</div><div><b>${esc(c.f)}</b> <span class="muted">— ${esc(c.b)}</span>${c.e ? `<div class="small muted" style="margin-top:3px">${sentence(c, "bold")}</div>` : ""}</div></div>`; }).join("") || `<p class="muted center">Ничего не найдено</p>`;
 }
 function renderImport() {
   $("starter-box").innerHTML = S.decks.some(d => d.name === "Education") ? "" :
-    `<div class="btns"><button class="btn sec" onclick="loadStarter()">📥 Загрузить готовую колоду Education (${EDU.length})</button></div>`;
+    `<div class="btns"><button class="btn line" onclick="loadStarter()">Загрузить готовую колоду Education (${EDU.length})</button></div>`;
+}
+function seg(id, items, cur, set) {
+  $(id).innerHTML = items.map(([v, t]) => `<button class="${cur === v ? "on" : ""}" data-v="${v}">${t}</button>`).join("");
+  $(id).querySelectorAll("button").forEach(b => b.onclick = () => { set(b.dataset.v); save(); haptic("sel"); renderSettings(); });
 }
 function renderSettings() {
-  $("set-new").innerHTML = [5, 10, 15, 20, 30].map(n => `<button class="${S.newLimit === n ? "on" : ""}" onclick="S.newLimit=${n};save();renderSettings();haptic('sel')">${n}</button>`).join("");
-  $("set-voice").innerHTML = [["en-GB", "🇬🇧 British"], ["en-US", "🇺🇸 American"], ["off", "🔇 Выкл"]].map(([v, t]) => `<button class="${S.voice === v ? "on" : ""}" onclick="S.voice='${v}';save();renderSettings();haptic('sel')">${t}</button>`).join("");
-  $("set-info").innerHTML = (cloudOk ? "☁️ Прогресс хранится в облаке Telegram и синхронизируется между телефоном и компьютером." : "💾 Прогресс хранится на этом устройстве.") + `<br><br>Оценки: 😵 Снова — покажу ещё раз в этой тренировке, 😐 Трудно — скоро, 🙂 Помню — обычный интервал, 😎 Легко — надолго.`;
+  seg("set-new", [5, 10, 15, 20, 30].map(n => [String(n), n]), String(S.newLimit), v => S.newLimit = +v);
+  seg("set-voice", [["en-GB", "British"], ["en-US", "American"], ["off", "Выкл"]], S.voice, v => S.voice = v);
+  seg("set-theme", [["auto", "Как в Telegram"], ["light", "Светлая"], ["dark", "Тёмная"]], S.theme || "auto", v => { S.theme = v; applyTheme(); });
+  $("set-info").innerHTML = (cloudOk ? "Прогресс хранится в облаке Telegram и одинаковый на телефоне и компьютере." : "Прогресс хранится на этом устройстве.") +
+    `<br><br><b>Оценки.</b> Снова — карточка вернётся в этой же тренировке. Трудно — скоро. Помню — обычный интервал. Легко — надолго.<br><br>На компьютере: пробел — перевернуть, 1–4 — оценка.`;
 }
 function loadStarter() {
   const r = importCards("Education", EDU);
@@ -512,10 +552,10 @@ function loadStarter() {
 }
 function importPaste() {
   const {cards, bad} = parseText($("paste").value);
-  if (!cards.length) { notify("error"); return toast("Не нашёл карточек. Проверь формат ниже 👇"); }
+  if (!cards.length) { notify("error"); return toast("Не нашёл карточек. Формат — ниже"); }
   const r = importCards(($("imp-name").value || "Мои слова").trim().slice(0, 40), cards);
   $("paste").value = ""; $("imp-name").value = "";
-  notify("success"); toast(`➕ ${r.added}` + (r.skipped ? ` · уже были ${r.skipped}` : "") + (bad ? ` · не понял строк: ${bad}` : ""));
+  notify("success"); toast(`Добавлено ${r.added}` + (r.skipped ? `, уже были ${r.skipped}` : "") + (bad ? `, не понял строк: ${bad}` : ""));
   openDeck(r.deck.id);
 }
 $("file").addEventListener("change", async ev => {
@@ -525,16 +565,16 @@ $("file").addEventListener("change", async ev => {
   let text = new TextDecoder("utf-8").decode(buf);
   if (text.includes("\uFFFD")) text = new TextDecoder("windows-1251").decode(buf);
   const {cards, bad} = parseText(text);
-  if (!cards.length) { notify("error"); return toast("В файле не нашёл карточек 😕"); }
+  if (!cards.length) { notify("error"); return toast("В файле не нашёл карточек"); }
   const name = ($("imp-name").value || f.name.replace(/\.[^.]+$/, "").replace(/_/g, " ")).trim().slice(0, 40) || "Мои слова";
   const r = importCards(name, cards);
-  notify("success"); toast(`Колода «${name}»: ➕ ${r.added}` + (r.skipped ? ` · уже были ${r.skipped}` : "") + (bad ? ` · не понял: ${bad}` : ""));
+  notify("success"); toast(`«${name}»: добавлено ${r.added}` + (r.skipped ? `, уже были ${r.skipped}` : "") + (bad ? `, не понял: ${bad}` : ""));
   openDeck(r.deck.id);
 });
 function exportDeck() {
   const d = S.decks.find(x => x.id === curDeck); if (!d) return;
   const txt = d.cards.map(c => [c.f, c.b, c.e, c.t].join("\t").replace(/\t+$/, "")).join("\n");
-  const done = () => { notify("success"); toast("Скопировано. Вставь в файл .txt или в Anki"); };
+  const done = () => { notify("success"); toast("Скопировано. Вставь в .txt или в Anki"); };
   if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done, () => fallbackCopy(txt, done)); else fallbackCopy(txt, done);
 }
 function fallbackCopy(txt, done) {
@@ -559,14 +599,15 @@ function startSession(mode, cram) {
     queue = due.slice();
     nw.forEach((c, i) => queue.splice(Math.min(queue.length, (i + 1) * 3), 0, c));
   }
-  if (!queue.length) { notify("success"); toast("✅ Тут всё повторено! Попробуй «Повторить всё»"); return; }
+  if (!queue.length) { notify("success"); toast("Здесь всё повторено. Можно «Прогнать всё»"); return; }
   sess = {mode, cram: !!cram, queue: queue.map(c => c.id), done: 0, correct: 0, retry: new Set()};
   haptic("medium");
   go("study"); nextCard();
 }
 function startCram() {
-  const h = Object.entries(MODES).map(([m, i]) => `<button class="row" onclick="startSession('${m}',true)"><div class="ic">${i.ic}</div><div class="t"><b>${i.t}</b><span>${i.d}</span></div></button>`).join("");
-  $("modes").innerHTML = `<div class="small muted" style="margin:0 4px 8px">🔀 Выбери режим для повторения всего:</div>` + h + `<button class="btn ghost" onclick="renderDeck()">Отмена</button>`;
+  let i = 0;
+  const h = Object.entries(MODES).map(([m, info]) => `<button class="item" onclick="startSession('${m}',true)"><span class="n">${pad(++i)}</span><div class="t"><b>${info.t}</b><span>${info.d}</span></div><span class="arr">→</span></button>`).join("");
+  $("modes").innerHTML = `<p class="small muted" style="margin:0 0 4px">Прогнать всё: выбери режим</p>` + h + `<button class="btn text" onclick="renderDeck()">Отмена</button>`;
   $("modes").scrollIntoView({behavior: "smooth"});
 }
 const cardById = id => { for (const d of S.decks) { const c = d.cards.find(x => x.id === id); if (c) return c; } return null; };
@@ -581,97 +622,117 @@ function nextCard() {
 function progressBar() {
   const left = sess.queue.length, tot = sess.done + left;
   $("st-bar").style.width = (100 * sess.done / tot) + "%";
-  $("st-cnt").textContent = `${sess.done + 1}/${tot}`;
-  $("st-mode").textContent = MODES[sess.mode].ic + " " + MODES[sess.mode].t + (sess.cram ? " · без расписания" : "");
+  $("st-cnt").textContent = `${sess.done + 1} / ${tot}`;
 }
 function gradeButtons(preset) {
   const r = rev(cur.id, sess.mode);
-  const L = [["😵", "Снова"], ["😐", "Трудно"], ["🙂", "Помню"], ["😎", "Легко"]];
-  return `<div class="grades">` + L.map(([e, t], g) => `<button class="g g${g} ${preset === g ? "pre" : ""}" onclick="grade(${g})"><span class="e">${e}</span>${t}<small>${g ? fmt(nextState(r, g)[0]) : "ещё раз"}</small></button>`).join("") + `</div>`;
+  const L = ["Снова", "Трудно", "Помню", "Легко"];
+  return `<div class="ask">Насколько легко вспомнил?</div><div class="grades">` + L.map((t, g) => `<button class="g g${g} ${preset === g ? "pre" : ""}" onclick="grade(${g})">${t}<small>${g ? fmt(nextState(r, g)[0]) : "сейчас"}</small></button>`).join("") + `</div>`;
 }
-const exBlock = c => c.e ? `<div class="divider"></div><div class="ex">${sentence(c, "bold")}</div>${c.t ? `<div class="blur" title="нажми, чтобы увидеть перевод" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(c.t)}</div>` : ""}` : "";
-const speakBtn = (what) => voiceOk() ? `<button class="speak" onclick="event.stopPropagation();speak(${what === "e" ? "cleanEx(cur)" : "cur.f"})">🔊</button>` : "";
+const trLine = t => t ? `<div class="tr hide" onclick="event.stopPropagation();this.classList.toggle('hide')">${esc(t)}</div>` : "";
+const exBlock = c => c.e ? `<div class="ex">${sentence(c, "bold")}</div>${trLine(c.t)}` : "";
+const speakBtn = what => voiceOk() ? `<button class="speak" onclick="event.stopPropagation();speak(${what === "e" ? "cleanEx(cur)" : "cur.f"})">▸ слушать</button>` : "<span></span>";
+const head = (label, right) => `<div class="cardhead"><span class="kicker">${label}</span>${right || "<span></span>"}</div>`;
+const inputField = (ph) => `<form class="field" onsubmit="event.preventDefault();submitTyped()"><input class="inp" id="answer" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${ph}" oninput="syncBtn()"></form>`;
+function syncBtn() {
+  const b = $("mainbtn"), i = $("answer");
+  if (b && i && b.dataset.alt) b.textContent = i.value.trim() ? "Проверить" : b.dataset.alt;
+}
+function verdictHtml() {
+  if (st.verdict === "ok") return `<div class="verdict ok">Верно</div>`;
+  if (st.verdict === "almost") return `<div class="verdict almost">Почти</div><div class="yours">ты написал: <s>${esc(st.typed)}</s></div>`;
+  if (st.verdict === "wrong") return st.typed ? `<div class="verdict wrong">Не совсем</div><div class="yours">ты написал: <s>${esc(st.typed)}</s></div>` : `<div class="verdict wrong">Запоминаем</div>`;
+  return "";
+}
+function presetGrade() {
+  return st.verdict === "ok" ? (st.hint ? 1 : 2) : st.verdict === "almost" ? 1 : st.verdict === "wrong" ? 0 : undefined;
+}
+const rightBtn = () => (st.verdict === "almost" || st.verdict === "wrong") && st.typed ? `<div class="btns"><button class="btn text" onclick="grade(2)">Я был прав — засчитать</button></div>` : "";
 
 function renderCard(fresh) {
   progressBar();
   const m = sess.mode, c = cur, body = $("st-body");
-  const F = esc(c.f), B = esc(c.b);
+  const F = esc(c.f), B = esc(c.b), tag = MODES[m].s + (sess.cram ? " · без расписания" : "");
   if (m === "en_ru" || m === "ru_en") {
-    const [front, backTop, backMain, fl1, fl2] = m === "en_ru" ? [F, F, B, "🇬🇧 English", "🇷🇺 Перевод"] : [B, B, F, "🇷🇺 Русский", "🇬🇧 English"];
+    const en = m === "en_ru";
     if (fresh) {
       body.innerHTML = `
         <div class="scene" onclick="reveal()"><div class="flip" id="flip">
-          <div class="face">${m === "en_ru" ? speakBtn("w") : ""}<div class="flag">${fl1}</div><div class="word">${front}</div><div class="tap">нажми, чтобы перевернуть</div></div>
-          <div class="face b" id="backface"></div>
+          <div class="face card">${head(tag, en ? speakBtn("w") : "")}
+            <div class="cardbody"><div class="sub">${en ? "English" : "Русский"}</div><div class="word">${en ? F : B}</div></div>
+            <div class="tap">нажми, чтобы перевернуть</div></div>
+          <div class="face card b" id="backface"></div>
         </div></div>
-        <div id="actions"><button class="btn" onclick="reveal()">Показать ответ</button></div>`;
+        <div id="actions">
+          ${inputField(en ? "Перевод (можно не писать)" : "По-английски (можно не писать)")}
+          <div class="btns"><button class="btn" id="mainbtn" data-alt="Показать ответ" onclick="submitTyped()">Показать ответ</button></div>
+        </div>`;
     }
     if (st.revealed) {
-      $("backface").innerHTML = `${speakBtn("w")}<div class="flag">${fl2}</div><div class="small muted">${backTop}</div><div class="word" style="margin-top:6px">${backMain}</div>${exBlock(c)}`;
+      $("backface").innerHTML = `${head(tag, speakBtn("w"))}<div class="cardbody">${verdictHtml()}<div class="sub" style="margin-top:8px">${en ? F : B}</div><div class="word">${en ? B : F}</div>${exBlock(c)}</div>`;
       $("flip").classList.add("back");
       fitFlip();
-      $("actions").innerHTML = gradeButtons();
+      $("actions").innerHTML = gradeButtons(presetGrade()) + rightBtn();
     }
     return;
   }
   if (m === "type") {
     if (!st.revealed) {
-      const hint = st.hint ? `<div class="small" style="margin-top:10px;color:var(--accent);letter-spacing:1px">💡 ${esc(c.f.split("/")[0].replace(/\([^)]*\)/g, "").trim().split(" ").map(w => w[0] + "·".repeat(w.length - 1)).join(" "))}</div>` : "";
+      const hint = st.hint ? `<div class="hintw">${esc(c.f.split("/")[0].replace(/\([^)]*\)/g, "").trim().split(" ").map(w => w[0] + "·".repeat(w.length - 1)).join(" "))}</div>` : "";
       body.innerHTML = `
-        <div class="panel"><div class="flag">🇷🇺 Напиши по-английски</div><div class="word">${B}</div>${hint}</div>
-        <form onsubmit="event.preventDefault();submitTyped()"><input class="inp" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Твой ответ…"></form>
+        <div class="card panel">${head(tag)}<div class="cardbody" style="min-height:150px"><div class="sub">Напиши по-английски</div><div class="word">${B}</div>${hint}</div></div>
+        ${inputField("Твой ответ")}
         <div class="btns"><button class="btn" onclick="submitTyped()">Проверить</button></div>
-        <div class="btns two"><button class="btn sec" onclick="st.hint=true;renderCard()">💡 Подсказка</button><button class="btn ghost" onclick="dontKnow()">🤷 Не знаю</button></div>`;
+        <div class="btns two"><button class="btn line" onclick="st.hint=true;renderCard()">Подсказка</button><button class="btn text" onclick="dontKnow()">Не знаю</button></div>`;
       focusInput();
-    } else body.innerHTML = resultPanel(`<div class="small muted">${B}</div><div class="word" style="margin-top:6px">${F}</div>${exBlock(c)}`);
+    } else body.innerHTML = `<div class="card panel">${head(tag, speakBtn("w"))}<div class="cardbody">${verdictHtml()}<div class="sub" style="margin-top:8px">${B}</div><div class="word">${F}</div>${exBlock(c)}</div></div>${gradeButtons(presetGrade())}${rightBtn()}`;
     return;
   }
   // cloze
   const hasGap = gaps(c).length > 0;
   if (!st.revealed) {
-    const tr = c.t ? `<div class="muted small" style="margin-top:12px">🇷🇺 ${esc(c.t)}</div>` : "";
+    const tr = c.t ? `<div class="tr" style="margin-top:14px">${esc(c.t)}</div>` : "";
     if (hasGap) {
       body.innerHTML = `
-        <div class="panel"><div class="flag">🧩 Вставь пропущенное</div><div class="sentence">${sentence(c, "gap", st.hint)}</div>${tr}
-          <div class="small" style="margin-top:12px">💭 <b>${B}</b></div></div>
-        <form onsubmit="event.preventDefault();submitTyped()"><input class="inp" id="answer" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="Пропущенное слово…"></form>
-        <div class="btns"><button class="btn" onclick="submitTyped()">Проверить</button></div>
-        <div class="btns two"><button class="btn sec" onclick="st.hint=true;renderCard()">💡 Первые буквы</button><button class="btn ghost" onclick="st.revealed=true;renderCard()">👁 Показать</button></div>`;
+        <div class="card panel">${head(tag)}<div class="sentence">${sentence(c, "gap", st.hint)}</div>${tr}
+          <div class="clue">подсказка: <b>${B}</b></div></div>
+        ${inputField("Пропущенное слово")}
+        <div class="btns"><button class="btn" id="mainbtn" data-alt="Показать" onclick="submitTyped()">Показать</button></div>
+        <div class="btns"><button class="btn line" onclick="st.hint=true;renderCard()">Первые буквы</button></div>`;
       focusInput();
     } else {
       body.innerHTML = `
-        <div class="panel"><div class="flag">🧩 Переведи на английский</div><div class="sentence">${esc(c.t || c.b)}</div>
-          <div class="small" style="margin-top:12px">💭 используй: <b>${B}</b></div></div>
+        <div class="card panel">${head(tag)}<div class="sub">Переведи на английский</div><div class="sentence">${esc(c.t || c.b)}</div>
+          <div class="clue">используй: <b>${B}</b></div></div>
         <div class="btns"><button class="btn" onclick="st.revealed=true;renderCard()">Показать</button></div>`;
     }
   } else {
-    body.innerHTML = resultPanel(`${speakBtn("e")}<div class="sentence">${sentence(c, "bold")}</div>${c.t ? `<div class="blur" title="нажми, чтобы увидеть перевод" onclick="event.stopPropagation();this.classList.toggle('open')">${esc(c.t)}</div>` : ""}<div class="divider"></div><div><b>${F}</b> — ${B}</div>`);
+    body.innerHTML = `<div class="card panel">${head(tag, speakBtn("e"))}${verdictHtml()}<div class="sentence" style="margin-top:6px">${sentence(c, "bold")}</div>${trLine(c.t)}<div class="clue"><b>${F}</b> — ${B}</div></div>${gradeButtons(presetGrade())}${rightBtn()}`;
   }
 }
-function resultPanel(inner) {
-  let v = "", preset;
-  if (st.verdict === "ok") { v = `<div class="verdict ok">✅ Верно!</div>`; preset = st.hint ? 1 : 2; }
-  else if (st.verdict === "almost") { v = `<div class="verdict almost">🟡 Почти!</div><div class="yours">Ты написал: <s>${esc(st.typed)}</s></div>`; preset = 1; }
-  else if (st.verdict === "wrong") { v = st.typed ? `<div class="verdict wrong">❌ Не совсем</div><div class="yours">Ты написал: <s>${esc(st.typed)}</s></div>` : `<div class="verdict">📖 Запоминаем</div>`; preset = 0; }
-  const right = (st.verdict === "almost" || st.verdict === "wrong") && st.typed ? `<div class="btns"><button class="btn ghost" onclick="grade(2)">✔️ Я был прав — засчитать</button></div>` : "";
-  return `<div class="panel">${sess.mode === "type" ? speakBtn("w") : ""}${v}${inner}</div>${gradeButtons(preset)}${right}`;
-}
-function focusInput() { setTimeout(() => { const i = $("answer"); i && i.focus(); }, 60); }
+function focusInput() { if (window.innerWidth > 700) setTimeout(() => { const i = $("answer"); i && i.focus(); }, 60); }
 function fitFlip() {
   const f = $("flip"), b = $("backface");
   if (!f || !b) return;
   b.style.position = "relative"; const h = b.scrollHeight; b.style.position = "";
-  f.style.minHeight = Math.max(300, h) + "px";
+  f.style.minHeight = Math.max(290, h) + "px";
 }
 function reveal() {
   if (st.revealed) return;
   st.revealed = true; haptic("light"); renderCard();
 }
 function dontKnow() { st.revealed = true; st.verdict = "wrong"; st.typed = ""; renderCard(); }
+const backVariants = b => b.replace(/\([^)]*\)/g, " ").replace(/…|\.\.\./g, " ").split(/[,/;]|\s—\s/).map(norm).filter(Boolean);
 function submitTyped() {
   const i = $("answer"); const text = (i && i.value || "").trim();
-  if (!text) { i && i.focus(); return; }
-  const expected = sess.mode === "type" ? variants(cur.f) : [norm(gapAnswer(cur)), ...variants(cur.f)];
+  const m = sess.mode;
+  if (!text) {
+    if (m === "type") { i && i.focus(); return; }
+    st.revealed = true; haptic("light"); return renderCard();
+  }
+  const expected = m === "type" || m === "ru_en" ? variants(cur.f)
+    : m === "en_ru" ? (backVariants(cur.b).length ? backVariants(cur.b) : [norm(cur.b)])
+    : [norm(gapAnswer(cur)), ...variants(cur.f)];
   st.typed = text.slice(0, 200); st.verdict = check(text, expected); st.revealed = true;
   notify(st.verdict === "ok" ? "success" : st.verdict === "almost" ? "warning" : "error");
   if (i) i.blur();
@@ -691,18 +752,17 @@ function endSession(stopped) {
   const s = sess; sess = null;
   if (stopped && !s.done) return go("deck");
   const pct = s.done ? Math.round(100 * s.correct / s.done) : 0;
-  $("r-emoji").textContent = pct >= 90 ? "🏆" : pct >= 70 ? "🎉" : "💪";
-  $("r-title").textContent = pct >= 90 ? "Отлично!" : pct >= 70 ? "Хорошая работа!" : "Готово, так держать!";
-  $("r-n").textContent = s.done; $("r-pct").textContent = pct + "%"; $("r-streak").textContent = streak();
+  $("r-pct").textContent = pct + "%";
+  $("r-title").textContent = pct >= 90 ? "Отличная тренировка" : pct >= 70 ? "Хорошая работа" : "Сложные слова — это нормально";
+  $("r-n").textContent = s.done; $("r-streak").textContent = streak();
   const dues = forMode(cardsOf(curDeck), s.mode).map(c => rev(c.id, s.mode)).filter(r => r.r > 0).map(r => r.d);
   const nxt = dues.length ? Math.min(...dues) : 0;
-  $("r-next").textContent = nxt ? "⏰ Следующее повторение " + (nxt <= Date.now() ? "уже можно" : "через " + fmt((nxt - Date.now()) / DAY)) : "";
+  $("r-next").textContent = nxt ? (nxt <= Date.now() ? "сейчас" : fmt((nxt - Date.now()) / DAY)) : "—";
   notify("success");
   save(true);
   view = "done";
   document.querySelectorAll(".view").forEach(el => el.classList.toggle("on", el.id === "v-done"));
 }
-
 /* ───────── озвучка ───────── */
 function voiceOk() { return S.voice !== "off" && "speechSynthesis" in window; }
 function speak(text) {
@@ -714,6 +774,7 @@ function speak(text) {
   speechSynthesis.cancel(); speechSynthesis.speak(u);
 }
 
+
 /* ───────── старт ───────── */
 document.addEventListener("keydown", e => {
   if (view !== "study" || !sess || e.target.tagName === "INPUT") return;
@@ -723,11 +784,12 @@ document.addEventListener("keydown", e => {
 (async () => {
   if (tg) {
     tg.ready(); tg.expand();
-    try { tg.setHeaderColor("bg_color"); tg.setBackgroundColor("bg_color"); } catch (e) {}
     try { tg.disableVerticalSwipes && tg.disableVerticalSwipes(); } catch (e) {}
-    tg.BackButton.onClick(back);
+    try { tg.BackButton.onClick(back); tg.onEvent("themeChanged", applyTheme); } catch (e) {}
   }
+  applyTheme();
   await load();
+  applyTheme();
   go("home");
 })();
 </script>
